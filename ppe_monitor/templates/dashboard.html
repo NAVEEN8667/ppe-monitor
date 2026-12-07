@@ -1,0 +1,373 @@
+{% extends "layout.html" %}
+
+{% block title %}Safety Dashboard — {{ data.project_name }}{% endblock %}
+{% block meta_description %}PPE compliance dashboard for {{ data.project_name }}{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-wrapper">
+
+    <!-- ══════════════════ DASHBOARD HEADER ══════════════════ -->
+    <div class="dash-header">
+        <div class="container-fluid px-4 py-3">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-1">
+                            <li class="breadcrumb-item">
+                                <a href="{{ url_for('index') }}" class="text-accent">
+                                    <i class="bi bi-house-fill me-1"></i>Home
+                                </a>
+                            </li>
+                            <li class="breadcrumb-item active text-light-muted">Dashboard</li>
+                        </ol>
+                    </nav>
+                    <h1 class="dash-title">
+                        <i class="bi bi-speedometer2 me-2 text-accent"></i>
+                        Safety Dashboard
+                        <span class="dash-site ms-2">— {{ data.project_name }}</span>
+                    </h1>
+                    <p class="dash-meta">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ data.timestamp | replace("T", " ") | truncate(19, True, "") }}
+                        &nbsp;&bull;&nbsp;
+                        <i class="bi bi-image me-1"></i>{{ data.image_filename }}
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end d-flex flex-wrap justify-content-md-end gap-2">
+                    <a href="{{ url_for('report', analysis_id=data.id) }}"
+                       class="btn btn-outline-accent btn-sm" target="_blank">
+                        <i class="bi bi-file-earmark-text me-1"></i>View Report
+                    </a>
+                    <a href="{{ url_for('download_report', analysis_id=data.id) }}"
+                       class="btn btn-accent btn-sm">
+                        <i class="bi bi-download me-1"></i>Download Report
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-repeat me-1"></i>New Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4 py-4">
+
+        <!-- ══════════════════ AI DETECTION ANNOTATED PREVIEW ══════════════════ -->
+        {% if data.annotated_image %}
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="data-card">
+                    <div class="data-card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-bounding-box-circles text-accent me-2"></i>
+                            YOLOv11 AI Detection Output
+                        </div>
+                        <span class="badge bg-dark border border-secondary text-light px-3 py-2">
+                            <i class="bi bi-cpu me-1 text-accent"></i>Live YOLOv11 Inference
+                        </span>
+                    </div>
+                    <div class="p-3 text-center bg-dark rounded-bottom">
+                        <img src="{{ url_for('uploaded_file', filename=data.annotated_image) }}" 
+                             alt="YOLOv11 Bounding Box Detection" 
+                             class="img-fluid rounded shadow border border-secondary"
+                             style="max-height: 480px; object-fit: contain;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ══════════════════ KPI CARDS ROW ══════════════════ -->
+        <div class="row g-3 mb-4">
+
+            <!-- Total Workers -->
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="kpi-card kpi-blue">
+                    <div class="kpi-icon"><i class="bi bi-people-fill"></i></div>
+                    <div class="kpi-value">{{ data.compliance_data.total_workers }}</div>
+                    <div class="kpi-label">Total Workers</div>
+                </div>
+            </div>
+
+            <!-- Compliant -->
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="kpi-card kpi-green">
+                    <div class="kpi-icon"><i class="bi bi-person-check-fill"></i></div>
+                    <div class="kpi-value">{{ data.compliance_data.compliant_workers }}</div>
+                    <div class="kpi-label">Compliant</div>
+                </div>
+            </div>
+
+            <!-- Non-Compliant -->
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="kpi-card kpi-red">
+                    <div class="kpi-icon"><i class="bi bi-person-x-fill"></i></div>
+                    <div class="kpi-value">{{ data.compliance_data.non_compliant_workers }}</div>
+                    <div class="kpi-label">Non-Compliant</div>
+                </div>
+            </div>
+
+            <!-- Violations -->
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="kpi-card kpi-orange">
+                    <div class="kpi-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                    <div class="kpi-value">{{ data.compliance_data.total_violations }}</div>
+                    <div class="kpi-label">Violations</div>
+                </div>
+            </div>
+
+            <!-- Safety Score -->
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="kpi-card kpi-{{ data.score_colour }}">
+                    <div class="kpi-icon"><i class="bi bi-award-fill"></i></div>
+                    <div class="kpi-value">{{ data.score.score }}/100</div>
+                    <div class="kpi-label">Safety Score</div>
+                </div>
+            </div>
+
+            <!-- Risk Status -->
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="kpi-card kpi-dark">
+                    <div class="kpi-icon"><i class="bi bi-shield-fill-exclamation"></i></div>
+                    <div class="kpi-value" style="font-size:1rem">
+                        <span class="badge bg-{{ data.score_colour }} fs-6 px-3 py-2">
+                            {{ data.score.status }}
+                        </span>
+                    </div>
+                    <div class="kpi-label mt-1">Risk Status</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════ COMPLIANCE RATES ══════════════════ -->
+        <div class="row g-3 mb-4">
+            {% set rate_icons = {
+                "Helmet": "bi-shield-fill-check",
+                "Safety Vest": "bi-person-fill-gear",
+                "Gloves": "bi-hand-index-thumb-fill",
+                "Goggles": "bi-eye-fill"
+            } %}
+            {% for ppe_name, rate in data.compliance_data.compliance_rates.items() %}
+            <div class="col-6 col-xl-3">
+                <div class="compliance-card">
+                    <div class="compliance-card-header">
+                        <i class="bi {{ rate_icons.get(ppe_name, 'bi-check-circle') }} me-2"></i>
+                        {{ ppe_name }}
+                    </div>
+                    <div class="compliance-gauge-wrap">
+                        <div class="compliance-gauge">
+                            <div class="compliance-fill
+                                {% if rate >= 85 %}fill-green
+                                {% elif rate >= 60 %}fill-orange
+                                {% else %}fill-red{% endif %}"
+                                 style="width: {{ rate }}%"
+                                 role="progressbar"
+                                 aria-valuenow="{{ rate }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="compliance-pct
+                        {% if rate >= 85 %}text-success
+                        {% elif rate >= 60 %}text-warning
+                        {% else %}text-danger{% endif %}">
+                        {{ rate }}%
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- ══════════════════ CHARTS ROW ══════════════════ -->
+        <div class="row g-3 mb-4">
+
+            <!-- Bar Chart -->
+            <div class="col-lg-7">
+                <div class="chart-card h-100">
+                    <div class="chart-card-header">
+                        <i class="bi bi-bar-chart-fill text-accent me-2"></i>
+                        PPE Compliance by Category
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="barChart" aria-label="PPE compliance bar chart"
+                                role="img" style="max-height:280px"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doughnut Chart -->
+            <div class="col-lg-5">
+                <div class="chart-card h-100">
+                    <div class="chart-card-header">
+                        <i class="bi bi-pie-chart-fill text-accent me-2"></i>
+                        Worker Compliance Split
+                    </div>
+                    <div class="chart-body d-flex align-items-center justify-content-center">
+                        <div style="max-width:240px;width:100%">
+                            <canvas id="doughnutChart" aria-label="Compliant vs non-compliant workers doughnut chart"
+                                    role="img"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════ WORKER TABLE + VIOLATIONS ══════════════════ -->
+        <div class="row g-3 mb-4">
+
+            <!-- Worker Detail Table -->
+            <div class="col-lg-7">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <i class="bi bi-table text-accent me-2"></i>
+                        Worker PPE Compliance Detail
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table ppe-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Worker</th>
+                                    <th class="text-center">
+                                        <i class="bi bi-shield-fill-check" title="Helmet"></i> Helmet
+                                    </th>
+                                    <th class="text-center">
+                                        <i class="bi bi-person-fill-gear" title="Vest"></i> Vest
+                                    </th>
+                                    <th class="text-center">
+                                        <i class="bi bi-hand-index-thumb-fill" title="Gloves"></i> Gloves
+                                    </th>
+                                    <th class="text-center">
+                                        <i class="bi bi-eye-fill" title="Goggles"></i> Goggles
+                                    </th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for worker in data.compliance_data.worker_summaries %}
+                                <tr class="{{ 'row-ok' if worker.is_compliant else 'row-bad' }}">
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-person-circle me-1 text-accent"></i>
+                                        Worker {{ worker.worker_id }}
+                                    </td>
+                                    {% for ppe_display in ["Helmet","Safety Vest","Gloves","Goggles"] %}
+                                    <td class="text-center">
+                                        {% if worker.ppe_status.get(ppe_display, False) %}
+                                        <span class="ppe-tick"><i class="bi bi-check-circle-fill"></i></span>
+                                        {% else %}
+                                        <span class="ppe-cross"><i class="bi bi-x-circle-fill"></i></span>
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                    <td class="text-center">
+                                        {% if worker.is_compliant %}
+                                        <span class="badge badge-compliant">Compliant</span>
+                                        {% else %}
+                                        <span class="badge badge-violation">Non-Compliant</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Violations & Recommendations -->
+            <div class="col-lg-5">
+                <div class="data-card h-100">
+                    <div class="data-card-header">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                        Violations & Recommendations
+                    </div>
+                    <div class="p-3">
+                        {% if data.recommendations %}
+                            {% for rec in data.recommendations %}
+                            <div class="violation-item
+                                {% if 'critically' in rec.lower() %}violation-critical
+                                {% elif 'below acceptable' in rec.lower() %}violation-warn
+                                {% elif 'all workers are fully' in rec.lower() %}violation-ok
+                                {% else %}violation-default{% endif %}">
+                                <i class="bi
+                                    {% if 'critically' in rec.lower() %}bi-x-octagon-fill text-danger
+                                    {% elif 'below acceptable' in rec.lower() %}bi-exclamation-triangle-fill text-warning
+                                    {% elif 'all workers are fully' in rec.lower() %}bi-check-circle-fill text-success
+                                    {% else %}bi-info-circle-fill text-accent{% endif %}
+                                    me-2 flex-shrink-0"></i>
+                                <span>{{ rec }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="alert alert-success d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill"></i>
+                                All workers are fully PPE compliant. Excellent work!
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════ PENALTY BREAKDOWN ══════════════════ -->
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <i class="bi bi-calculator-fill text-accent me-2"></i>
+                        Safety Score Penalty Breakdown
+                    </div>
+                    <div class="row g-0 text-center">
+                        {% set penalty_icons = {
+                            "helmet": ("bi-shield-fill-check", "#f97316"),
+                            "vest": ("bi-person-fill-gear", "#3b82f6"),
+                            "gloves": ("bi-hand-index-thumb-fill", "#22c55e"),
+                            "goggles": ("bi-eye-fill", "#a855f7")
+                        } %}
+                        {% for item, pts in data.score.penalty_breakdown.items() %}
+                        <div class="col-6 col-md-3 penalty-cell
+                            {% if not loop.last %}border-end{% endif %}">
+                            {% set icon, colour = penalty_icons.get(item, ("bi-question-circle","#999")) %}
+                            <div class="penalty-icon" style="color:{{ colour }}">
+                                <i class="bi {{ icon }}"></i>
+                            </div>
+                            <div class="penalty-name">{{ item | capitalize }}</div>
+                            <div class="penalty-pts {% if pts > 0 %}text-danger{% else %}text-success{% endif %}">
+                                {% if pts > 0 %}-{{ pts }}{% else %}0{% endif %}
+                                <span class="penalty-unit">pts</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom action bar -->
+        <div class="d-flex flex-wrap gap-3 justify-content-center py-3">
+            <a href="{{ url_for('report', analysis_id=data.id) }}"
+               class="btn btn-outline-accent btn-lg px-4" target="_blank">
+                <i class="bi bi-file-earmark-text me-2"></i>View Full Report
+            </a>
+            <a href="{{ url_for('download_report', analysis_id=data.id) }}"
+               class="btn btn-accent btn-lg px-4" id="download-report-btn">
+                <i class="bi bi-download me-2"></i>Download Safety Report
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg px-4">
+                <i class="bi bi-arrow-repeat me-2"></i>New Analysis
+            </a>
+        </div>
+
+    </div><!-- /container-fluid -->
+</div><!-- /dashboard-wrapper -->
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// ── Chart.js Data injected from server ─────────────────────────────────────
+const chartData = {{ data.chart_data | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

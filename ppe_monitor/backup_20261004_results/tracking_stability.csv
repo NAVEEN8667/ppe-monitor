@@ -1,0 +1,9 @@
+Video,Processed Frames,Unique Tracks,Mean Lifespan (sec),Track Fragmentations,ID Switches (Est.)
+10810476-hd_1920_1080_30fps.mp4,300,55,1.92,64,5
+13751987_3840_2160_50fps.mp4,100,3,3.24,0,0
+19832492-hd_1920_1080_25fps.mp4,125,8,1.98,7,0
+7668157-hd_1080_1920_25fps.mp4,300,16,2.52,41,2
+8964731-uhd_3840_2160_25fps.mp4,179,4,3.68,2,0
+8965542-uhd_2160_3840_25fps.mp4,126,5,1.96,2,0
+gemini_generated_video_e024c872.mp4,119,2,3.5,3,0
+OVERALL MEAN / TOTAL,1249,93,2.69,119,7

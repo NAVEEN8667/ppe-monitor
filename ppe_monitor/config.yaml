@@ -1,0 +1,61 @@
+# =============================================================================
+# PPE Monitor — Central Configuration
+# =============================================================================
+# All paths are relative to the project root unless stated otherwise.
+# Override any value with an environment variable of the same name (uppercased).
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+model_path: ""                           # Leave empty → auto-detect best.pt / yolo11s.pt
+videos_dir: "data/videos"               # Default directory shown in the UI file picker
+snapshots_dir: "data/snapshots"         # Where violation crop snapshots are saved
+db_path: "data/ppe_monitor.db"          # SQLite database file
+uploads_dir: "uploads"
+reports_dir: "reports"
+upload_retention_days: 30                # Uploaded analysis images retained for this many days
+snapshot_retention_days: 30              # Violation snapshots retained for this many days
+
+# ── Detection ─────────────────────────────────────────────────────────────────
+confidence: 0.30                         # YOLO confidence threshold
+iou: 0.45                                # YOLO NMS IoU threshold
+imgsz: 640                               # Inference image size (pixels)
+device: ""                               # "cuda" | "cpu" | "" (auto)
+
+# ── Video pipeline ────────────────────────────────────────────────────────────
+target_fps: 15                           # Target processing FPS (frame skipping applied)
+frame_skip: 0                            # Extra frames to skip (0 = use target_fps only)
+stream_quality: 80                       # JPEG quality for MJPEG stream (1-95)
+webcam_index: 0                          # Default webcam device index
+
+# ── Tracker (ByteTrack via ultralytics) ───────────────────────────────────────
+tracker_config: "bytetrack.yaml"         # Passed to model.track()
+track_buffer: 30                         # Frames to keep a lost track alive
+
+# ── PPE Association ───────────────────────────────────────────────────────────
+association_mode: "hungarian"            # "hungarian" | "nearest"  (nearest = legacy)
+association_threshold: 0.25             # Minimum score for a valid PPE↔person match
+person_pad_top: 0.10                     # Extend person box upward by this fraction (for helmet above head)
+min_person_height: 40                    # Persons shorter than this (px) are marked as occluded/unknown
+
+# ── PPE items that trigger violations ─────────────────────────────────────────
+# "gloves" is kept in the data model but shows as "unknown" because
+# the trained model has no gloves class.
+required_ppe:
+  - helmet
+  - vest
+  - goggles
+
+# ── Debounce / ComplianceTracker ──────────────────────────────────────────────
+onset_seconds: 2.0                       # Violation must persist this long before being logged
+clear_seconds: 1.5                       # Compliance must persist this long before violation closes
+
+# ── Telegram Notifier ─────────────────────────────────────────────────────────
+# Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID as environment variables.
+# Never hardcode tokens here.
+telegram_cooldown_seconds: 60            # Minimum gap between alerts for the same worker+item
+
+# ── Safety Score ──────────────────────────────────────────────────────────────
+penalty_map:
+  helmet: 15
+  vest: 15
+  gloves: 10
+  goggles: 10

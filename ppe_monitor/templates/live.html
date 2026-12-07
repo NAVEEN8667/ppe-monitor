@@ -1,0 +1,360 @@
+{% extends "layout.html" %}
+
+{% block title %}Live Monitor{% endblock %}
+{% block meta_description %}Real-time PPE monitoring with live video stream and instant violation alerts.{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Live page overrides ── */
+  .stream-wrapper {
+    position: relative;
+    background: #0d1117;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stream-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+  }
+  .stream-placeholder {
+    color: #555;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .stream-placeholder i { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+  /* Status pill */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .status-pill.running  { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+  .status-pill.stopped  { background: rgba(100,100,100,0.15); color: #aaa; border: 1px solid rgba(150,150,150,0.2); }
+  .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .status-pill.running .dot { animation: pulse-dot 1.4s infinite; }
+
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  /* Toast container */
+  #toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    max-width: 340px;
+  }
+  .ppe-toast {
+    background: #1a1f2e;
+    border: 1px solid rgba(239,68,68,0.4);
+    border-left: 4px solid #ef4444;
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #f1f5f9;
+    font-size: 0.87rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    animation: toast-in 0.3s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .ppe-toast.close { border-color: rgba(34,197,94,0.4); border-left-color: #22c55e; }
+  .ppe-toast-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+  .ppe-toast-close-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #888;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  @keyframes toast-in { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+
+  /* Active violations badge */
+  #violation-count {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ef4444;
+    line-height: 1;
+  }
+  #violation-count.none { color: #22c55e; }
+
+  /* Form */
+  .source-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 24px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-0">
+        <i class="bi bi-camera-video-fill text-accent me-2"></i>Live Monitor
+      </h1>
+      <p class="text-muted small mb-0">Real-time PPE detection with stable worker tracking</p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <span id="status-pill"
+            class="status-pill {% if status.running %}running{% else %}stopped{% endif %}">
+        <span class="dot"></span>
+        {% if status.running %}Running — {{ status.name }}{% else %}No active session{% endif %}
+      </span>
+      <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-clock-history me-1"></i>History
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Left: Live stream + controls -->
+    <div class="col-lg-8">
+
+      <!-- Stream -->
+      <div class="stream-wrapper mb-3" id="stream-box">
+        {% if status.running %}
+          <img id="stream-img" src="{{ url_for('stream') }}" alt="Live PPE stream">
+        {% else %}
+          <div class="stream-placeholder" id="stream-placeholder">
+            <i class="bi bi-camera-video-off"></i>
+            <p class="mb-0">Start a session to see the live stream</p>
+          </div>
+          <img id="stream-img" src="" alt="Live PPE stream" style="display:none">
+        {% endif %}
+      </div>
+
+      <!-- Start / Stop -->
+      <div class="source-card">
+        <form id="start-form">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label small text-muted">Video Source</label>
+              <select id="source-select" name="source" class="form-select form-select-sm bg-dark text-light border-secondary">
+                <option value="0">📷 Webcam (index 0)</option>
+                {% for v in videos %}
+                <option value="{{ v }}">🎬 {{ v }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small text-muted">Session Name</label>
+              <input type="text" id="session-name" name="name"
+                     class="form-control form-control-sm bg-dark text-light border-secondary"
+                     placeholder="e.g. Site Alpha — Morning"
+                     value="">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button id="btn-start" type="submit"
+                      class="btn btn-success btn-sm flex-fill"
+                      {% if status.running %}disabled{% endif %}>
+                <i class="bi bi-play-fill me-1"></i>Start
+              </button>
+              <button id="btn-stop" type="button"
+                      class="btn btn-danger btn-sm flex-fill"
+                      {% if not status.running %}disabled{% endif %}>
+                <i class="bi bi-stop-fill me-1"></i>Stop
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right: Live stats -->
+    <div class="col-lg-4">
+      <!-- Active violations -->
+      <div class="source-card mb-3 text-center">
+        <p class="text-muted small mb-1">Active Violations</p>
+        <div id="violation-count" class="none">0</div>
+        <p class="text-muted small mt-1 mb-0">workers with missing PPE</p>
+      </div>
+
+      <!-- Event log -->
+      <div class="source-card">
+        <h6 class="fw-semibold mb-3">
+          <i class="bi bi-list-ul me-1"></i>Recent Events
+        </h6>
+        <ul id="event-log" class="list-unstyled mb-0 small"
+            style="max-height:320px;overflow-y:auto;">
+          <li class="text-muted">— Waiting for events —</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* ─── State ─────────────────────────────────────────────────────────────── */
+let running  = {{ 'true' if status.running else 'false' }};
+let activeViolations = {};   // key = "trackId_item" → true
+
+/* ─── DOM refs ─────────────────────────────────────────────────────────── */
+const btnStart    = document.getElementById('btn-start');
+const btnStop     = document.getElementById('btn-stop');
+const streamImg   = document.getElementById('stream-img');
+const placeholder = document.getElementById('stream-placeholder');
+const statusPill  = document.getElementById('status-pill');
+const countEl     = document.getElementById('violation-count');
+const eventLog    = document.getElementById('event-log');
+
+/* ─── Start session ─────────────────────────────────────────────────────── */
+document.getElementById('start-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const source = document.getElementById('source-select').value;
+  const name   = document.getElementById('session-name').value || 'Unnamed Session';
+  const body   = new FormData();
+  body.append('source', source);
+  body.append('name', name);
+
+  btnStart.disabled = true;
+  btnStart.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Starting…';
+
+  try {
+    const r = await fetch('/session/start', { method: 'POST', body });
+    const d = await r.json();
+    if (r.ok) {
+      running = true;
+      updateUI(true, name);
+      connectSSE();
+    } else {
+      alert('Error: ' + d.error);
+      btnStart.disabled = false;
+      btnStart.innerHTML = '<i class="bi bi-play-fill me-1"></i>Start';
+    }
+  } catch(err) {
+    alert('Network error: ' + err);
+    btnStart.disabled = false;
+    btnStart.innerHTML = '<i class="bi bi-play-fill me-1"></i>Start';
+  }
+});
+
+/* ─── Stop session ──────────────────────────────────────────────────────── */
+btnStop.addEventListener('click', async () => {
+  btnStop.disabled = true;
+  btnStop.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Stopping…';
+  await fetch('/session/stop', { method: 'POST' });
+  running = false;
+  activeViolations = {};
+  updateUI(false, '');
+  updateCount();
+});
+
+/* ─── Update UI state ───────────────────────────────────────────────────── */
+function updateUI(isRunning, name) {
+  btnStart.disabled    = isRunning;
+  btnStop.disabled     = !isRunning;
+  btnStart.innerHTML   = '<i class="bi bi-play-fill me-1"></i>Start';
+  btnStop.innerHTML    = '<i class="bi bi-stop-fill me-1"></i>Stop';
+  statusPill.className = 'status-pill ' + (isRunning ? 'running' : 'stopped');
+  statusPill.innerHTML = `<span class="dot"></span>${isRunning ? 'Running — ' + name : 'No active session'}`;
+
+  if (isRunning) {
+    placeholder.style.display = 'none';
+    streamImg.style.display   = 'block';
+    streamImg.src = '/stream?' + Date.now();
+  } else {
+    streamImg.style.display   = 'none';
+    streamImg.src = '';
+    placeholder.style.display = 'block';
+  }
+}
+
+/* ─── SSE connection ────────────────────────────────────────────────────── */
+let sse = null;
+function connectSSE() {
+  if (sse) sse.close();
+  sse = new EventSource('/events');
+  sse.onmessage = (e) => {
+    try { handleEvent(JSON.parse(e.data)); }
+    catch(_) {}
+  };
+  sse.onerror = () => {
+    if (!running) { sse.close(); sse = null; }
+  };
+}
+
+function handleEvent(evt) {
+  const { type, data } = evt;
+  const key = `${data.track_id}_${data.item}`;
+
+  if (type === 'violation_open') {
+    activeViolations[key] = true;
+    updateCount();
+    pushToast(data, 'open');
+    logEvent(`⚠️ Worker ${data.track_id} — ${data.item.toUpperCase()} missing`);
+  } else if (type === 'violation_close') {
+    delete activeViolations[key];
+    updateCount();
+    pushToast(data, 'close');
+    logEvent(`✅ Worker ${data.track_id} — ${data.item.toUpperCase()} resolved`);
+  } else if (type === 'error') {
+    logEvent('❌ ' + (data.message || 'Pipeline error'));
+  }
+}
+
+function updateCount() {
+  const n = Object.keys(activeViolations).length;
+  countEl.textContent = n;
+  countEl.className   = n > 0 ? '' : 'none';
+}
+
+/* ─── Toast ─────────────────────────────────────────────────────────────── */
+function pushToast(data, kind) {
+  const container = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'ppe-toast' + (kind === 'close' ? ' close' : '');
+  const icon = kind === 'open' ? '⚠️' : '✅';
+  const msg  = kind === 'open'
+    ? `Worker <strong>${data.track_id}</strong> — <strong>${data.item.toUpperCase()}</strong> missing!`
+    : `Worker <strong>${data.track_id}</strong> — ${data.item} resolved`;
+  t.innerHTML = `
+    <span class="ppe-toast-icon">${icon}</span>
+    <div class="flex-grow-1">${msg}</div>
+    <button class="ppe-toast-close-btn" onclick="this.parentElement.remove()">✕</button>`;
+  container.appendChild(t);
+  setTimeout(() => { if (t.parentElement) t.remove(); }, 7000);
+}
+
+/* ─── Event log ─────────────────────────────────────────────────────────── */
+function logEvent(msg) {
+  const li = document.createElement('li');
+  const ts = new Date().toLocaleTimeString();
+  li.className = 'mb-1 text-light';
+  li.innerHTML = `<span class="text-muted me-2">${ts}</span>${msg}`;
+  if (eventLog.firstChild && eventLog.firstChild.textContent.includes('Waiting')) {
+    eventLog.innerHTML = '';
+  }
+  eventLog.insertBefore(li, eventLog.firstChild);
+  if (eventLog.children.length > 50) eventLog.lastChild.remove();
+}
+
+/* ─── Auto-connect if already running ──────────────────────────────────── */
+if (running) connectSSE();
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+key,title,authors,year,venue,DOI,cited_in_sentence,status
+fang2018falling,Falling object detection...,Fang et al.,2018,Automation in Construction,10.1016/j.autcon.2018.02.022,"...",UNVERIFIED - manual check pending
+mneymneh2018automated,Automated vision-based...,Mneymneh et al.,2018,Automation in Construction,10.1016/j.autcon.2018.06.012,"...",UNVERIFIED - manual check pending
+wu2019vision,Vision-based PPE...,Wu et al.,2019,Automation in Construction,10.1016/j.autcon.2019.102877,"...",UNVERIFIED - manual check pending
+nath2020deep,Deep learning for site...,Nath et al.,2020,Automation in Construction,10.1016/j.autcon.2020.103085,"...",UNVERIFIED - manual check pending
+delhi2020vision,Vision-based framework...,Delhi et al.,2020,Safety Science,10.1016/j.ssci.2020.104803,"...",UNVERIFIED - manual check pending
+xiao2021vision,Vision-based PPE...,Xiao et al.,2021,Automation in Construction,10.1016/j.autcon.2020.103478,"...",UNVERIFIED - manual check pending
+zhang2022bytetrack,ByteTrack: Multi-Object...,Zhang et al.,2022,ECCV,10.1007/978-3-031-20074-8_1,"...",UNVERIFIED - manual check pending
+kuhn1955hungarian,The Hungarian method...,Kuhn,1955,Naval Research Logistics Quarterly,10.1002/nav.3800020109,"...",UNVERIFIED - manual check pending
+redmon2016you,You only look once...,Redmon et al.,2016,CVPR,10.1109/CVPR.2016.91,"...",UNVERIFIED - manual check pending
+bewley2016simple,Simple online and...,Bewley et al.,2016,ICIP,10.1109/ICIP.2016.7533003,"...",UNVERIFIED - manual check pending
+wojke2017simple,Simple online and...,Wojke et al.,2017,ICIP,10.1109/ICIP.2017.8296962,"...",UNVERIFIED - manual check pending
+li2020vision,Vision-based PPE...,Li et al.,2020,Safety Science,10.1016/j.ssci.2020.104780,"...",UNVERIFIED - manual check pending
+bernardin2008evaluating,Evaluating Multiple...,Bernardin & Stiefelhagen,2008,EURASIP Journal on Image and Video Processing,10.1155/2008/246309,"...",UNVERIFIED - manual check pending
+lin2014microsoft,Microsoft COCO...,Lin et al.,2014,ECCV,10.1007/978-3-319-10602-1_48,"...",UNVERIFIED - manual check pending
+everingham2010pascal,The pascal visual...,Everingham et al.,2010,IJCV,10.1007/s11263-009-0275-4,"...",UNVERIFIED - manual check pending

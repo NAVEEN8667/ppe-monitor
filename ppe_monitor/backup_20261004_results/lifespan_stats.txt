@@ -1,0 +1,2 @@
+Median: 1.03
+Track-weighted mean: 9.17

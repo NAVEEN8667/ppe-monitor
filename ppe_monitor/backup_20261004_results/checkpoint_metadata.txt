@@ -1,0 +1,4 @@
+Configured epochs: 100
+Patience: 20
+Total epochs run: 83
+Best epoch (argmax fitness): 83

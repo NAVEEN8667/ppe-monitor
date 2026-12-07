@@ -1,0 +1,3 @@
+device,decode_ms,yolo_track_ms,hungarian_ms,debounce_ms,render_jpeg_ms,total_latency_ms,throughput_fps
+CPU,0.5,125.31,0.2,0.01,3.09,129.1,7.7
+CUDA,0.48,12.53,0.07,0.01,2.6,15.69,63.7

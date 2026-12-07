@@ -1,0 +1,2 @@
+Method,Total Workers,Assignment Precision (%),Assignment Recall (%),F1-Score (%),Cross-Worker Misattributions
+Proposed Hungarian + Zone Prior,12,100.0,91.67,95.65,0

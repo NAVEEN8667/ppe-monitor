@@ -1,0 +1,1017 @@
+[
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 30,
+    "timestamp": 1.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          1616.6839599609375,
+          142.12921142578125,
+          1858.1304931640625,
+          922.3253173828125
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          443.4019775390625,
+          210.38589477539062,
+          947.32763671875,
+          1008.1279296875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          932.8192749023438,
+          190.8804931640625,
+          1303.0947265625,
+          1074.65625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          1442.1038818359375,
+          163.46978759765625,
+          1625.281005859375,
+          827.6304931640625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 5,
+        "box": [
+          7.079166412353516,
+          235.67738342285156,
+          102.882080078125,
+          446.5638427734375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 6,
+        "box": [
+          1288.5457763671875,
+          207.20266723632812,
+          1392.3292236328125,
+          512.4072875976562
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 7,
+        "box": [
+          452.584716796875,
+          222.5789337158203,
+          931.6228637695312,
+          534.7747802734375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 8,
+        "box": [
+          602.5350341796875,
+          0.02062225341796875,
+          659.677978515625,
+          172.98117065429688
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": true
+      },
+      {
+        "worker_id": 9,
+        "box": [
+          1224.9173583984375,
+          256.9461364746094,
+          1277.06689453125,
+          418.1642761230469
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 10,
+        "box": [
+          510.1568603515625,
+          213.10057067871094,
+          619.0889892578125,
+          332.64599609375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 60,
+    "timestamp": 2.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          1255.8804931640625,
+          121.55685424804688,
+          1633.2835693359375,
+          1043.334716796875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          476.2137451171875,
+          201.76849365234375,
+          1079.61572265625,
+          1072.5472412109375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          1602.1171875,
+          122.37286376953125,
+          1911.303955078125,
+          1067.869384765625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          101.47332000732422,
+          252.21661376953125,
+          188.51773071289062,
+          470.0785217285156
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 5,
+        "box": [
+          710.404296875,
+          5.198844909667969,
+          772.4324951171875,
+          172.16769409179688
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": true
+      },
+      {
+        "worker_id": 6,
+        "box": [
+          486.299072265625,
+          204.79476928710938,
+          1061.163330078125,
+          564.85791015625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 90,
+    "timestamp": 3.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          90.79852294921875,
+          76.27468872070312,
+          573.5675048828125,
+          1032.150146484375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          1453.0338134765625,
+          42.40301513671875,
+          1853.7960205078125,
+          1066.55078125
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          520.6305541992188,
+          186.80662536621094,
+          886.3211669921875,
+          579.877685546875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          1180.9478759765625,
+          71.58444213867188,
+          1531.44775390625,
+          1044.177978515625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 5,
+        "box": [
+          507.30682373046875,
+          13.13946533203125,
+          577.9801635742188,
+          208.6985321044922
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 120,
+    "timestamp": 4.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          2.918609619140625,
+          17.6004638671875,
+          548.7902221679688,
+          955.8533935546875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          1492.385986328125,
+          7.512542724609375,
+          1920.0,
+          1079.546142578125
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          1126.726318359375,
+          20.91485595703125,
+          1558.8746337890625,
+          956.3231201171875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          554.5694580078125,
+          186.03634643554688,
+          945.1361083984375,
+          558.6063232421875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 5,
+        "box": [
+          610.7324829101562,
+          41.218116760253906,
+          675.5508422851562,
+          235.00595092773438
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 6,
+        "box": [
+          18.280929565429688,
+          291.5896301269531,
+          118.73627471923828,
+          523.2879638671875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 7,
+        "box": [
+          547.0996704101562,
+          294.7565002441406,
+          658.3528442382812,
+          457.9269104003906
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 150,
+    "timestamp": 5.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          14.545623779296875,
+          43.96124267578125,
+          646.6019287109375,
+          974.8870239257812
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          1671.7818603515625,
+          0.059326171875,
+          1919.9197998046875,
+          1071.2017822265625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          1140.8388671875,
+          23.328277587890625,
+          1636.437255859375,
+          962.7796630859375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          1508.904296875,
+          138.01112365722656,
+          1735.592041015625,
+          718.1563720703125
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 5,
+        "box": [
+          560.3589477539062,
+          183.85134887695312,
+          937.8204345703125,
+          661.359130859375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 6,
+        "box": [
+          618.8662109375,
+          69.71109008789062,
+          689.936767578125,
+          277.1476135253906
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 180,
+    "timestamp": 6.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          0.0,
+          4.491851806640625,
+          587.5904541015625,
+          1023.45849609375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          1135.52197265625,
+          5.5631103515625,
+          1739.2158203125,
+          1029.2818603515625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          517.6329345703125,
+          184.72073364257812,
+          1014.0579833984375,
+          612.606201171875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          494.2678527832031,
+          335.46453857421875,
+          557.8668212890625,
+          483.8453063964844
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 210,
+    "timestamp": 7.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          1448.537353515625,
+          0.0,
+          1919.5557861328125,
+          1080.0
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          0.0,
+          0.0,
+          674.261962890625,
+          1080.0
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          650.8775024414062,
+          116.0284423828125,
+          1175.401611328125,
+          950.6079711914062
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          771.4281005859375,
+          106.14353942871094,
+          832.020263671875,
+          287.24951171875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 5,
+        "box": [
+          1537.113525390625,
+          359.46881103515625,
+          1596.115478515625,
+          523.06201171875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 6,
+        "box": [
+          571.560302734375,
+          346.87469482421875,
+          645.30224609375,
+          503.3387451171875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 240,
+    "timestamp": 8.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          398.458740234375,
+          8.04931640625,
+          795.9028930664062,
+          804.1071166992188
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          1415.79150390625,
+          381.4349670410156,
+          1489.889404296875,
+          528.716796875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          1425.9755859375,
+          1.615447998046875,
+          1880.28076171875,
+          1080.0
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          0.0,
+          32.587371826171875,
+          277.9426574707031,
+          1038.1153564453125
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 270,
+    "timestamp": 9.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          473.54168701171875,
+          41.567413330078125,
+          907.3223876953125,
+          996.989990234375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          890.9056396484375,
+          364.904296875,
+          976.8096923828125,
+          535.248779296875
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          0.0,
+          7.11273193359375,
+          457.2236022949219,
+          1061.3843994140625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          1645.9361572265625,
+          1.0367431640625,
+          1919.810302734375,
+          1016.1926879882812
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "10810476-hd_1920_1080_30fps.mp4",
+    "frame_idx": 300,
+    "timestamp": 10.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          524.1968994140625,
+          28.689422607421875,
+          944.3150024414062,
+          797.56396484375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          1107.69287109375,
+          381.2740173339844,
+          1193.915771484375,
+          663.1624755859375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          1279.5113525390625,
+          433.7410583496094,
+          1323.739013671875,
+          547.4697875976562
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 4,
+        "box": [
+          1554.740234375,
+          402.05078125,
+          1618.495849609375,
+          570.5602416992188
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 5,
+        "box": [
+          0.0,
+          14.702728271484375,
+          676.7674560546875,
+          1080.0
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 6,
+        "box": [
+          1615.966796875,
+          409.77685546875,
+          1686.16015625,
+          564.9047241210938
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 7,
+        "box": [
+          884.2142944335938,
+          141.49754333496094,
+          950.1157836914062,
+          340.88470458984375
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 8,
+        "box": [
+          1723.809814453125,
+          0.0,
+          1920.0,
+          996.9537353515625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "19832492-hd_1920_1080_25fps.mp4",
+    "frame_idx": 25,
+    "timestamp": 1.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          98.92593383789062,
+          7.973876953125,
+          1045.77001953125,
+          1017.271728515625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          1392.81591796875,
+          133.41036987304688,
+          1771.92919921875,
+          1057.5791015625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "19832492-hd_1920_1080_25fps.mp4",
+    "frame_idx": 50,
+    "timestamp": 2.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          96.860595703125,
+          9.588592529296875,
+          986.0928955078125,
+          1003.662353515625
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          1368.448486328125,
+          187.43829345703125,
+          1737.091796875,
+          1061.528564453125
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "19832492-hd_1920_1080_25fps.mp4",
+    "frame_idx": 100,
+    "timestamp": 4.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          137.55111694335938,
+          0.722991943359375,
+          975.1090087890625,
+          924.7001953125
+        ],
+        "helmet": true,
+        "vest": true,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "7668157-hd_1080_1920_25fps.mp4",
+    "frame_idx": 25,
+    "timestamp": 1.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          737.6390991210938,
+          652.2032470703125,
+          1027.748291015625,
+          1173.490966796875
+        ],
+        "helmet": false,
+        "vest": false,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          545.752197265625,
+          610.35546875,
+          805.98828125,
+          1139.076171875
+        ],
+        "helmet": false,
+        "vest": false,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 3,
+        "box": [
+          34.41133117675781,
+          572.0231323242188,
+          580.5115966796875,
+          1326.166259765625
+        ],
+        "helmet": false,
+        "vest": false,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  },
+  {
+    "video": "7668157-hd_1080_1920_25fps.mp4",
+    "frame_idx": 75,
+    "timestamp": 3.0,
+    "workers": [
+      {
+        "worker_id": 1,
+        "box": [
+          487.13580322265625,
+          698.2184448242188,
+          907.177734375,
+          1155.19189453125
+        ],
+        "helmet": false,
+        "vest": false,
+        "goggles": false,
+        "occluded": false
+      },
+      {
+        "worker_id": 2,
+        "box": [
+          0.0,
+          556.880859375,
+          505.23162841796875,
+          1913.323974609375
+        ],
+        "helmet": false,
+        "vest": false,
+        "goggles": false,
+        "occluded": false
+      }
+    ]
+  }
+]

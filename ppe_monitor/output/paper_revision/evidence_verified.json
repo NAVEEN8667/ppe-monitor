@@ -1,0 +1,166 @@
+{
+  "train": {
+    "images": 1358,
+    "labels": 1358,
+    "instances": {
+      "2": 601,
+      "4": 3775,
+      "3": 412,
+      "0": 2833,
+      "1": 1719
+    }
+  },
+  "val": {
+    "images": 169,
+    "labels": 169,
+    "instances": {
+      "2": 69,
+      "4": 469,
+      "3": 56,
+      "0": 372,
+      "1": 226
+    }
+  },
+  "test": {
+    "images": 171,
+    "labels": 171,
+    "instances": {
+      "3": 64,
+      "0": 326,
+      "2": 60,
+      "4": 430,
+      "1": 192
+    }
+  },
+  "exact_hash_overlap": {
+    "val": 0,
+    "test": 0
+  },
+  "val_dhash_histogram": {
+    "10": 1,
+    "13": 5,
+    "19": 16,
+    "16": 46,
+    "6": 1,
+    "18": 19,
+    "15": 19,
+    "14": 13,
+    "20": 1,
+    "17": 33,
+    "12": 5,
+    "0": 6,
+    "11": 3,
+    "9": 1
+  },
+  "val_near_pairs": [
+    {
+      "image": "part2_000007_jpg.rf.60709fa63dea53ed966942c8cfb5b47e.jpg",
+      "distance": 0,
+      "nearest_train": "ppe_0163_jpg.rf.938bdaa59fbd0d454055ff8cae04a198.jpg"
+    },
+    {
+      "image": "ppe_0088_jpg.rf.8314fde12520af828b5f8f180ee7d0fb.jpg",
+      "distance": 0,
+      "nearest_train": "ppe_1196_jpg.rf.6307f6491f62476f871ad2e35daf88c2.jpg"
+    },
+    {
+      "image": "ppe_0607_jpg.rf.006fe228fb4b723ca1aa19165bea7fbd.jpg",
+      "distance": 0,
+      "nearest_train": "ppe_0418_jpg.rf.d6a05ac470a995b11121e48db3ed89c5.jpg"
+    },
+    {
+      "image": "ppe_0975_jpg.rf.944e167829a2521f6f7bbabdfc05bf2c.jpg",
+      "distance": 0,
+      "nearest_train": "ppe_0059_jpg.rf.e9956ff3059a25f15c3a15a9edf7926a.jpg"
+    },
+    {
+      "image": "ppe_1208_jpg.rf.b08575f3b290d20e69f2e9138b6a3125.jpg",
+      "distance": 0,
+      "nearest_train": "ppe_1218_jpg.rf.af0d4680c3297040822fb89a09095d9e.jpg"
+    },
+    {
+      "image": "ppe_1259_jpg.rf.35027b56522e336600643154b4c0d158.jpg",
+      "distance": 0,
+      "nearest_train": "ppe_1218_jpg.rf.af0d4680c3297040822fb89a09095d9e.jpg"
+    }
+  ],
+  "test_dhash_histogram": {
+    "17": 30,
+    "15": 41,
+    "13": 9,
+    "14": 18,
+    "16": 36,
+    "18": 20,
+    "2": 2,
+    "19": 6,
+    "0": 1,
+    "12": 3,
+    "7": 1,
+    "20": 1,
+    "3": 1,
+    "11": 2
+  },
+  "test_near_pairs": [
+    {
+      "image": "part2_000363_jpg.rf.866cdf2293faf870cabaf0ef8640c5b6.jpg",
+      "distance": 2,
+      "nearest_train": "ppe_0053_jpg.rf.67d673c4f280a335e336c37bee3372a9.jpg"
+    },
+    {
+      "image": "ppe_0101_jpg.rf.be4a3f0b229faf520b77bf407fd07f9e.jpg",
+      "distance": 0,
+      "nearest_train": "ppe_1074_jpg.rf.e6f10f36ee826712daae3391225a45cb.jpg"
+    },
+    {
+      "image": "ppe_0591_jpg.rf.25c60b754e98ea6e9d92e824410e59c0.jpg",
+      "distance": 3,
+      "nearest_train": "ppe_0606_jpg.rf.238c21c9f2baee0afe2580e9d17dc84b.jpg"
+    },
+    {
+      "image": "ppe_1206_jpg.rf.ffaf58a8ba2a86afc5f550c3830a5fc5.jpg",
+      "distance": 2,
+      "nearest_train": "ppe_1106_jpg.rf.1bfa0d3a19fb9f9c07fe752af994bab4.jpg"
+    }
+  ],
+  "gt_association": {
+    "records": 15,
+    "videos": {
+      "10810476-hd_1920_1080_30fps.mp4": 10,
+      "19832492-hd_1920_1080_25fps.mp4": 3,
+      "7668157-hd_1080_1920_25fps.mp4": 2
+    },
+    "workers": 70,
+    "nonoccluded": 68,
+    "statuses": {
+      "helmet": {
+        "True": 65,
+        "False": 5
+      },
+      "vest": {
+        "True": 65,
+        "False": 5
+      },
+      "goggles": {
+        "False": 70
+      },
+      "occluded": {
+        "False": 68,
+        "True": 2
+      }
+    }
+  },
+  "gt_violations": {
+    "records": 23,
+    "videos": {
+      "10810476-hd_1920_1080_30fps.mp4": 23
+    }
+  },
+  "local_training_csv_rows": 3,
+  "metric_means": {
+    "Precision": 0.91726,
+    "Recall": 0.86562,
+    "mAP@50": 0.92236,
+    "mAP@50-95": 0.59534
+  },
+  "checkpoint_sha256": "37b70b67dede82f0fb6e095c9e344bd646b1d2957c709b7653914f371510b6f4"
+}

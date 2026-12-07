@@ -1,0 +1,4 @@
+Method,Total Workers,Assignment Precision (%),Assignment Recall (%),F1-Score (%),Cross-Worker Misattributions
+Nearest-Box Proximity,68,100.0,76.98,87.0,0
+Containment-Only Bipartite,68,100.0,81.75,89.96,0
+Proposed Hungarian + Zone Prior,68,100.0,81.75,89.96,0

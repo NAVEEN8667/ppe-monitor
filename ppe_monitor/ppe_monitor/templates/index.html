@@ -1,0 +1,226 @@
+{% extends "layout.html" %}
+
+{% block title %}Upload Image{% endblock %}
+{% block meta_description %}Upload a construction site image to analyse PPE compliance in real time.{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════ HERO SECTION ═══════════════════════ -->
+<section class="hero-section">
+    <div class="hero-particles" aria-hidden="true"></div>
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+
+            <!-- Left: Copy -->
+            <div class="col-lg-6">
+                <div class="hero-badge mb-3">
+                    <i class="bi bi-cpu-fill me-2"></i>AI-Powered Detection
+                </div>
+                <h1 class="hero-title">
+                    Smart <span class="text-accent">PPE</span><br/>
+                    Compliance<br/>
+                    Monitoring
+                </h1>
+                <p class="hero-sub">
+                    Upload a construction site photograph and receive an
+                    instant AI-driven Personal Protective Equipment compliance
+                    report — powered by YOLOv11 detection.
+                </p>
+
+                <!-- Feature pills -->
+                <div class="feature-pills d-flex flex-wrap gap-2 mt-4">
+                    <span class="feature-pill"><i class="bi bi-shield-check me-1"></i>Helmet Detection</span>
+                    <span class="feature-pill"><i class="bi bi-eye-fill me-1"></i>Goggles</span>
+                    <span class="feature-pill"><i class="bi bi-person-fill me-1"></i>Safety Vest</span>
+                    <span class="feature-pill"><i class="bi bi-hand-index-thumb-fill me-1"></i>Gloves</span>
+                </div>
+            </div>
+
+            <!-- Right: Upload Card -->
+            <div class="col-lg-6">
+                <div class="upload-card">
+                    <div class="upload-card-header">
+                        <i class="bi bi-cloud-upload-fill upload-icon"></i>
+                        <h2 class="upload-card-title">Analyse Site Image</h2>
+                        <p class="upload-card-sub">JPG, JPEG or PNG &bull; Max 16 MB</p>
+                    </div>
+
+                    <!-- Error Alert -->
+                    {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show mx-0 mb-3" role="alert" id="error-alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <form action="{{ url_for('analyse') }}" method="POST"
+                          enctype="multipart/form-data" id="upload-form" novalidate>
+
+                        <!-- Project Name -->
+                        <div class="mb-3">
+                            <label for="project_name" class="form-label fw-semibold text-light-muted">
+                                <i class="bi bi-building me-1"></i>Project / Site Name
+                            </label>
+                            <input type="text" id="project_name" name="project_name"
+                                   class="form-control ppe-input"
+                                   placeholder="e.g. Site Block-C, Phase 2"
+                                   value="Construction Site Alpha"
+                                   maxlength="80" />
+                        </div>
+
+                        <!-- Drop Zone -->
+                        <div class="drop-zone" id="drop-zone"
+                             role="button" tabindex="0"
+                             aria-label="Click or drag and drop to upload image">
+                            <div class="drop-zone-content" id="drop-zone-content">
+                                <i class="bi bi-image-fill drop-icon"></i>
+                                <p class="drop-text">Drag & drop your image here</p>
+                                <p class="drop-sub">or click to browse</p>
+                                <label for="image-input" class="btn btn-outline-accent mt-2">
+                                    <i class="bi bi-folder2-open me-1"></i>Browse File
+                                </label>
+                            </div>
+                            <div class="preview-area d-none" id="preview-area">
+                                <img id="preview-img" src="#" alt="Selected image preview"
+                                     class="preview-img" />
+                                <div class="preview-info" id="preview-info"></div>
+                                <button type="button" class="btn btn-sm btn-outline-danger mt-2"
+                                        id="remove-image" aria-label="Remove selected image">
+                                    <i class="bi bi-x-circle me-1"></i>Remove
+                                </button>
+                            </div>
+                        </div>
+
+                        <input type="file" id="image-input" name="image"
+                               accept=".jpg,.jpeg,.png" class="d-none"
+                               aria-label="Upload image file" />
+
+                        <!-- Submit -->
+                        <button type="submit" id="analyse-btn"
+                                class="btn btn-accent w-100 mt-3 py-2 fw-bold"
+                                disabled>
+                            <i class="bi bi-cpu-fill me-2"></i>
+                            <span id="btn-text">Select an image to continue</span>
+                            <span class="spinner-border spinner-border-sm ms-2 d-none" id="btn-spinner"
+                                  role="status" aria-label="Analysing..."></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════ STATS STRIP ═══════════════════════ -->
+<section class="stats-strip">
+    <div class="container">
+        <div class="row g-0 text-center">
+            <div class="col-6 col-md-3">
+                <div class="strip-stat">
+                    <div class="strip-val">4</div>
+                    <div class="strip-label">PPE Items Tracked</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="strip-stat border-start">
+                    <div class="strip-val">100</div>
+                    <div class="strip-label">Max Safety Score</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="strip-stat border-start">
+                    <div class="strip-val">Real-Time</div>
+                    <div class="strip-label">Analysis Speed</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="strip-stat border-start">
+                    <div class="strip-val">PDF</div>
+                    <div class="strip-label">Report Export</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════ HOW IT WORKS ═══════════════════════ -->
+<section class="how-section py-5" id="about-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">Workflow</span>
+            <h2 class="section-heading">How It Works</h2>
+            <p class="section-sub">Three steps from image to safety insight</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="how-card">
+                    <div class="how-step">01</div>
+                    <div class="how-icon"><i class="bi bi-upload"></i></div>
+                    <h3 class="how-title">Upload Image</h3>
+                    <p class="how-desc">
+                        Upload a JPG or PNG photograph of your construction site.
+                        The system accepts images up to 16 MB.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="how-card how-card--active">
+                    <div class="how-step">02</div>
+                    <div class="how-icon"><i class="bi bi-cpu"></i></div>
+                    <h3 class="how-title">AI Detection</h3>
+                    <p class="how-desc">
+                        YOLOv11 scans each worker and identifies whether they are
+                        wearing a helmet, vest, gloves, and safety goggles.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="how-card">
+                    <div class="how-step">03</div>
+                    <div class="how-icon"><i class="bi bi-file-earmark-text"></i></div>
+                    <h3 class="how-title">Safety Report</h3>
+                    <p class="how-desc">
+                        Receive a full compliance dashboard and downloadable PDF
+                        safety report with recommendations and risk score.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════ PPE ITEMS ═══════════════════════ -->
+<section class="ppe-items-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">Coverage</span>
+            <h2 class="section-heading">PPE Items Detected</h2>
+        </div>
+        <div class="row g-3 justify-content-center">
+            {% set items = [
+                ("bi-shield-fill-check", "Helmet", "Hard hat detection to prevent head injuries.", "#f97316"),
+                ("bi-person-fill-gear",  "Safety Vest", "High-visibility vest for worker identification.", "#3b82f6"),
+                ("bi-hand-index-thumb-fill","Gloves", "Protective gloves to guard against hand hazards.", "#22c55e"),
+                ("bi-eye-fill",           "Goggles", "Safety goggles to protect eyes from debris.", "#a855f7"),
+            ] %}
+            {% for icon, name, desc, colour in items %}
+            <div class="col-6 col-md-3">
+                <div class="ppe-item-card">
+                    <div class="ppe-item-icon" style="color:{{ colour }}">
+                        <i class="bi {{ icon }}"></i>
+                    </div>
+                    <h4 class="ppe-item-name">{{ name }}</h4>
+                    <p class="ppe-item-desc">{{ desc }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

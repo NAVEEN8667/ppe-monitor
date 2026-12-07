@@ -1,0 +1,256 @@
+{
+  "comparison": [
+    {
+      "video": "10810476-hd_1920_1080_30fps.mp4",
+      "confidence": 0.3,
+      "frames": 300,
+      "unique_tracks": 55,
+      "opened_events": 20,
+      "track_fragmentations": 64,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "vest",
+        "vest",
+        "vest"
+      ]
+    },
+    {
+      "video": "13751987_3840_2160_50fps.mp4",
+      "confidence": 0.3,
+      "frames": 100,
+      "unique_tracks": 2,
+      "opened_events": 3,
+      "track_fragmentations": 2,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "vest"
+      ]
+    },
+    {
+      "video": "19832492-hd_1920_1080_25fps.mp4",
+      "confidence": 0.3,
+      "frames": 125,
+      "unique_tracks": 7,
+      "opened_events": 3,
+      "track_fragmentations": 6,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "goggles"
+      ]
+    },
+    {
+      "video": "7668157-hd_1080_1920_25fps.mp4",
+      "confidence": 0.3,
+      "frames": 300,
+      "unique_tracks": 16,
+      "opened_events": 21,
+      "track_fragmentations": 41,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "vest",
+        "vest",
+        "vest",
+        "vest",
+        "vest",
+        "vest",
+        "vest"
+      ]
+    },
+    {
+      "video": "8964731-uhd_3840_2160_25fps.mp4",
+      "confidence": 0.3,
+      "frames": 179,
+      "unique_tracks": 4,
+      "opened_events": 4,
+      "track_fragmentations": 2,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "vest",
+        "vest"
+      ]
+    },
+    {
+      "video": "8965542-uhd_2160_3840_25fps.mp4",
+      "confidence": 0.3,
+      "frames": 126,
+      "unique_tracks": 5,
+      "opened_events": 2,
+      "track_fragmentations": 2,
+      "event_items": [
+        "goggles",
+        "vest"
+      ]
+    },
+    {
+      "video": "gemini_generated_video_e024c872.mp4",
+      "confidence": 0.3,
+      "frames": 119,
+      "unique_tracks": 2,
+      "opened_events": 2,
+      "track_fragmentations": 3,
+      "event_items": [
+        "vest",
+        "vest"
+      ]
+    },
+    {
+      "video": "10810476-hd_1920_1080_30fps.mp4",
+      "confidence": 0.1,
+      "frames": 300,
+      "unique_tracks": 60,
+      "opened_events": 19,
+      "track_fragmentations": 61,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "vest",
+        "vest"
+      ]
+    },
+    {
+      "video": "13751987_3840_2160_50fps.mp4",
+      "confidence": 0.1,
+      "frames": 100,
+      "unique_tracks": 2,
+      "opened_events": 4,
+      "track_fragmentations": 0,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "helmet",
+        "vest"
+      ]
+    },
+    {
+      "video": "19832492-hd_1920_1080_25fps.mp4",
+      "confidence": 0.1,
+      "frames": 125,
+      "unique_tracks": 7,
+      "opened_events": 3,
+      "track_fragmentations": 5,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "goggles"
+      ]
+    },
+    {
+      "video": "7668157-hd_1080_1920_25fps.mp4",
+      "confidence": 0.1,
+      "frames": 300,
+      "unique_tracks": 18,
+      "opened_events": 24,
+      "track_fragmentations": 29,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "goggles",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "helmet",
+        "vest",
+        "vest",
+        "vest",
+        "vest",
+        "vest",
+        "vest",
+        "vest",
+        "vest"
+      ]
+    },
+    {
+      "video": "8964731-uhd_3840_2160_25fps.mp4",
+      "confidence": 0.1,
+      "frames": 179,
+      "unique_tracks": 4,
+      "opened_events": 3,
+      "track_fragmentations": 2,
+      "event_items": [
+        "goggles",
+        "goggles",
+        "vest"
+      ]
+    },
+    {
+      "video": "8965542-uhd_2160_3840_25fps.mp4",
+      "confidence": 0.1,
+      "frames": 126,
+      "unique_tracks": 5,
+      "opened_events": 2,
+      "track_fragmentations": 1,
+      "event_items": [
+        "goggles",
+        "vest"
+      ]
+    },
+    {
+      "video": "gemini_generated_video_e024c872.mp4",
+      "confidence": 0.1,
+      "frames": 119,
+      "unique_tracks": 2,
+      "opened_events": 2,
+      "track_fragmentations": 3,
+      "event_items": [
+        "vest",
+        "vest"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "pages": 7,
+  "equations_unchanged": 4,
+  "tables_numerically_unchanged": 6,
+  "bibliography_entries_unchanged": 23,
+  "citation_sequence_unchanged": true,
+  "numerical_literal_set_unchanged": true,
+  "overfull_boxes": 0,
+  "author_prompts": 19,
+  "implementation_flags": 3,
+  "pdf_sha256": "1a8ee45a0b4d311c5451b8cc0af8e74bda2045b12db378a98a72c6afc4879020"
+}

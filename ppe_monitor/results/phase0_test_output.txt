@@ -1,0 +1,33 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- D:\edu\finalyr\praneetha\ppe_monitor\.venv_gpu\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\edu\finalyr\praneetha\ppe_monitor
+plugins: anyio-4.15.1
+collecting ... collected 24 items
+
+tests/test_debounce.py::TestOnset::test_short_violation_does_not_open PASSED [  4%]
+tests/test_debounce.py::TestOnset::test_sustained_violation_opens PASSED [  8%]
+tests/test_debounce.py::TestOnset::test_flicker_does_not_open PASSED     [ 12%]
+tests/test_debounce.py::TestClearing::test_violation_closes_after_clear_seconds PASSED [ 16%]
+tests/test_debounce.py::TestClearing::test_brief_compliance_during_violation_does_not_close PASSED [ 20%]
+tests/test_debounce.py::TestUnknown::test_unknown_does_not_open_violation PASSED [ 25%]
+tests/test_debounce.py::TestUnknown::test_unknown_does_not_close_violation PASSED [ 29%]
+tests/test_debounce.py::TestUnknown::test_unknown_mixed_with_violation_still_opens PASSED [ 33%]
+tests/test_debounce.py::TestMultipleItems::test_independent_items_per_worker PASSED [ 37%]
+tests/test_debounce.py::TestScoring::test_perfect_score_no_detections PASSED [ 41%]
+tests/test_debounce.py::TestScoring::test_all_missing_helmet_and_vest PASSED [ 45%]
+tests/test_debounce.py::TestScoring::test_all_compliant PASSED           [ 50%]
+tests/test_gt_loader.py::test_gt_schema_parse PASSED                     [ 54%]
+tests/test_hungarian.py::TestBasicAssociation::test_helmet_clearly_inside_person PASSED [ 58%]
+tests/test_hungarian.py::TestBasicAssociation::test_vest_in_torso_zone PASSED [ 62%]
+tests/test_hungarian.py::TestBasicAssociation::test_item_outside_all_persons_rejected PASSED [ 66%]
+tests/test_hungarian.py::TestBasicAssociation::test_no_ppe_returns_all_false PASSED [ 70%]
+tests/test_hungarian.py::TestBasicAssociation::test_no_persons_returns_empty PASSED [ 75%]
+tests/test_hungarian.py::TestTwoWorkers::test_two_workers_correct_assignment PASSED [ 79%]
+tests/test_hungarian.py::TestTwoWorkers::test_capacity_one_helmet_per_person PASSED [ 83%]
+tests/test_hungarian.py::TestOcclusion::test_small_person_box_is_unknown PASSED [ 87%]
+tests/test_hungarian.py::TestOcclusion::test_normal_person_not_occluded PASSED [ 91%]
+tests/test_hungarian.py::TestNoHelmetViolation::test_bare_head_sets_helmet_false PASSED [ 95%]
+tests/test_hungarian.py::TestNoHelmetViolation::test_helmet_overrides_no_helmet PASSED [100%]
+
+============================= 24 passed in 0.56s ==============================

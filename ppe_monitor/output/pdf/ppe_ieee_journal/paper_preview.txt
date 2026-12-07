@@ -1,0 +1,946 @@
+1
+Worker-Level Protective Equipment Monitoring
+with Spatial Assignment and Temporal Hysteresis
+Kravanth M B, Mohammed Harris M D, Praneetha R S, and Dharshini M E
+Abstract—Associating protective equipment with the correct
+worker and deciding when to record a violation are distinct
+tasks in video monitoring. This paper presents a worker-level
+pipeline that combines YOLO11s detection, ByteTrack identi-
+ties, spatial assignment, and temporal hysteresis. Equipment
+assignment uses containment, vertical position, and horizontal
+alignment. Evaluation on 171 test images yielded precision 0.9173,
+recall 0.8656, mAP50 0.9223, and mAP50–95 0.5953. Removing
+four test images with close training-image hash matches yielded
+mAP50 0.9229 and mAP50–95 0.5951 on 167 images. A controlled
+comparison on 68 worker records gave composite-score recall of
+81.75%, compared with 84.92% for vertical position alone and
+86.51% for horizontal alignment alone. All variants used the
+same assignment implementation and acceptance threshold. An
+archived event sweep reduced recorded openings from 102 to 13
+when onset increased from zero to two seconds. Across six real
+videos, lowering detector conﬁdence from 0.30 to 0.10 changed
+track counts from 89 to 96, events from 53 to 55, and within-track
+gaps from 117 to 98. These measurements characterize detector
+performance and monitoring behavior on the supplied data. The
+implementation also uses source timestamps for event timing and
+saves the frame that opens each event.
+Index Terms—Personal protective equipment, object detection,
+worker tracking, spatial assignment, temporal hysteresis, con-
+struction monitoring.
+I. INTRODUCTION
+Personal protective equipment (PPE) monitoring involves
+more than locating a helmet or vest in an image. A worker-
+speciﬁc decision requires the equipment to be associated with
+a person and interpreted under an explicit compliance rule.
+Earlier research examined both hardhat localization and the
+joint interpretation of workers and protective clothing [1], [2].
+Such interpretation becomes particularly relevant when several
+workers occupy nearby image regions.
+Video introduces a further decision: the time at which an
+intermittent observation should be recorded as an event. A
+missing detection can reﬂect an uncovered body region, lim-
+ited visibility, or detector uncertainty. Spatial assignment and
+temporal ﬁltering therefore affect the meaning of a recorded
+alert, even when the object detector remains unchanged.
+This paper describes an implemented combination of detec-
+tion, worker tracking, geometric assignment, and separate on-
+set and clearance timers. Its contributions are an explicit math-
+ematical description of the implemented assignment rule, a
+Kravanth M B, Mohammed Harris M D, and Praneetha R S are
+ﬁnal-year undergraduate students in the Department of Computer Sci-
+ence and Design, Kongu Engineering College, Perundurai, India (e-mail:
+kravanthmb.23csd@kongu.edu; mohammedharrismd.23csd@kongu.edu; pra-
+neethars.23csd@kongu.edu).
+Dharshini M E (corresponding author) is an Assistant Professor in the
+Department of Computer Science and Design, Kongu Engineering College,
+Perundurai, India (e-mail: dharshini.csd@kongu.edu).
+reproducible detector evaluation using the supplied checkpoint
+and image partition, and an analysis that separates descriptive
+event suppression from independently established alert accu-
+racy. The work concerns system integration; a new detector
+architecture is not introduced. Comparisons are restricted to
+the evidence available from the supplied implementation and
+retained evaluation artifacts.
+A. Decision Scope
+A useful distinction separates object evidence, worker sta-
+tus, and event state. Object evidence consists of a class, bound-
+ing box, and detection score. Worker status expresses whether
+an item was associated with a particular tracked person under
+the conﬁgured policy. Event state records whether that status
+persisted long enough to open or close a record. These levels
+require different reference annotations. An accurately localized
+helmet may still be assigned to the neighboring worker, and a
+correctly assigned item can produce intermittent observations
+as the worker turns or leaves view.
+The intended output is an auditable worker-item event
+stream. A record identiﬁes a tracked trajectory, the item
+concerned, and opening or closing times. This is a decision-
+support representation: a trajectory identiﬁer describes con-
+tinuity within a sequence, while the item policy determines
+which missing observations are actionable. The evaluated
+implementation required helmets, vests, and goggles. Gloves
+remained outside the trained class vocabulary and therefore
+outside the reported detector results.
+II. RELATED WORK
+A. Detection and Worker-Level Interpretation
+Wu et al. developed a hardhat detector using a single-
+shot architecture and reverse progressive attention [1]. Nath
+et al. investigated multiple approaches to worker-level PPE
+veriﬁcation and extended Pictor annotations to workers, hats,
+and vests [2]. These studies motivate evaluating equipment
+detection and worker-level interpretation separately.
+Ferdous and Ahsan introduced the colored-hardhat, vest,
+and glass (CHVG) dataset and evaluated variants of the You
+Only Look Once X (YOLOX) detector [3]. Their published
+dataset contains 1,699 images and eight annotation classes.
+The local converted copy examined here contains 1,698 im-
+ages and uses ﬁve training classes—helmet, vest, no-helmet,
+goggles, and person—in the local training partition. Published
+scores from that work are not directly comparable with the
+present evaluation because class consolidation, partition mem-
+bership, and evaluation settings differ.
+
+2
+B. Detector Design and Evaluation Context
+YOLO formulates object detection as a single prediction
+task [4]. Fast R-CNN and Faster R-CNN use region-based
+processing and proposal mechanisms [5], [6]. These architec-
+tures provide background for detector selection; the present
+experiments use a ﬁxed YOLO11s checkpoint and do not
+compare these detector families.
+Residual learning and feature pyramids address representa-
+tion depth and scale [7], [8]; deformable convolution permits
+adaptive sampling locations [9]. Focal loss addresses class
+imbalance in dense detection [10], while Mask R-CNN extends
+region-based recognition to instance masks [11]. This system
+uses bounding boxes, so it cannot assess equipment ﬁt from a
+segmentation mask.
+FCOS and CenterNet demonstrate alternative point-based
+detection formulations [12], [13]. EfﬁcientDet studies detector
+efﬁciency through architectural scaling [14]. Soft-NMS ad-
+dresses overlapping prediction suppression [15], and general-
+ized IoU addresses bounding-box comparison and regression
+[16]. These works distinguish representation, suppression, and
+localization choices from the downstream ownership and event
+rules studied here.
+C. Geometric Reasoning
+Chen and Demachi combined object and individual detec-
+tion with geometric relationships and a hierarchical scene
+graph to interpret PPE usage [17]. Accordingly, spatial rea-
+soning is treated here as an established direction. The im-
+plemented alternative uses a simple score and per-class lin-
+ear assignment. The relevant empirical question is whether
+these particular priors improve worker-level decisions under a
+ﬁxed detector and labeled evaluation protocol. The controlled
+comparison in Section V evaluates this score alongside its
+individual factors and leave-one-factor-out variants.
+D. Tracking and Event Interpretation
+Deep SORT adds a learned association metric to online
+tracking [18]. Simple Online and Realtime Tracking (SORT)
+combines motion prediction and assignment for online track-
+ing [19]. ByteTrack additionally uses lower-scoring detections
+in a second association stage [20]. That mechanism depends on
+the detections supplied to the tracker; an upstream conﬁdence
+ﬁlter can remove the candidates needed by the second stage.
+Track identiﬁers provide a reference for temporal event
+state, but tracking continuity and alert correctness are distinct
+properties. A longer onset threshold can reduce the number
+of recorded events while also suppressing short genuine vio-
+lations. The scope of this study is therefore the implemented
+combination of spatial assignment and temporal decision rules,
+with detector accuracy, status agreement, and event counts
+interpreted separately.
+III. METHODOLOGY
+A. Processing Architecture
+The video path consisted of frame selection, detection and
+tracking, item assignment, and per-track event updates. Fig. 1
+summarizes these stages. Local video ﬁles, webcam indices,
+and Real Time Streaming Protocol (RTSP) sources were sup-
+ported by the input wrapper. Files supplied video timestamps;
+webcam and RTSP sources used elapsed monotonic time.
+The conﬁgured source selection rate was 15 frames per
+second (FPS). Frames larger than the conﬁgured limit were
+resized so that the longer dimension became 640 pixels,
+preserving aspect ratio. The detector then applied its own
+input preprocessing. Source selection did not guarantee the
+requested sampling rate for every native frame rate.
+The detector was the small variant of Ultralytics YOLO11,
+denoted YOLO11s [21]. Its output labels were helmet, vest,
+no-helmet, goggles, and person. The video call used conﬁ-
+dence 0.30, non-maximum suppression intersection-over-union
+(IoU) threshold 0.45, and the ByteTrack conﬁguration. Only
+person identiﬁers were used to index downstream worker
+states. Detections without a valid track identiﬁer were ex-
+cluded from temporal updates.
+The installed ByteTrack conﬁguration used a high-score
+threshold of 0.25, a low-score threshold of 0.10, a new-track
+threshold of 0.25, a track buffer of 30, and a matching thresh-
+old of 0.80, with score fusion enabled. The application passed
+the tracker conﬁguration ﬁlename to the library; its separate
+central track-buffer ﬁeld was not passed as an override. At
+detector conﬁdence 0.30, the low-score association interval
+receives no candidates. The additional run at conﬁdence 0.10
+admits that interval; Section V reports the resulting system-
+level changes.
+B. Observation Representation
+For each selected frame, the detector returned boxes in
+image coordinates together with class labels and conﬁdence
+scores. Person detections supplied candidate worker regions.
+Helmet, vest, and goggles detections supplied positive item
+evidence, and no-helmet supplied a separate bare-head cue.
+This mapping is consequential: no-helmet is an annotated
+object category, whereas an absent vest or goggles state is
+inferred from the association policy. The semantic distinction
+was preserved when reporting both object-level results and
+worker-level decisions.
+The tracking call used persistent state across successive
+frames. Only a person detection with an available identity
+could update the temporal record. Item boxes did not need
+independent persistent identities because assignment was re-
+computed in each selected frame. A worker could therefore
+receive a different item box in successive frames while retain-
+ing the same event state. This design places identity continuity
+in the person tracker and spatial ownership in the assignment
+stage.
+C. Composite Spatial Score
+Let bw = (x1, y1, x2, y2) denote a worker box with height
+Hw = y2 −y1, and let bg denote an item box. The worker
+box was extended upward by 0.10Hw, producing ebw. The item
+containment term was
+C(g, w) =
+|bg ∩ebw|
+max(|bg|, 10−6).
+(1)
+
+3
+INPUT
+File / camera / RTSP
+Frame selection
+and resize
+PERCEPTION
+YOLO11s + ByteTrack
+Boxes, classes
+and identities
+ASSOCIATION
+Per-class assignment
+Present / absent
+/ unknown
+EVENTS
+Onset and clearance
+Event records
+and notifications
+Worker identity links spatial observations to persistent item-specific event state.
+Fig. 1.
+Implemented processing architecture. Worker identities connect item observations with event state. The diagram represents the inspected software
+ﬂow; it does not measure stage throughput.
+Here, |b| denotes box area. The normalized vertical item-center
+coordinate was r = (ycenter
+g
+−y1)/ max(Hw, 10−6). For the
+class interval [lc, uc], the body-position multiplier was
+Zc(r) = max{0, 1 −4d(r, [lc, uc])},
+(2)
+where d is zero inside the interval and the distance to its
+nearest endpoint outside it. The full-weight intervals were
+[0, 0.25] for helmet, [0, 0.30] for goggles, [0.20, 0.75] for vest,
+and [0, 0.20] for no-helmet. The weight decreases linearly
+outside each interval.
+The horizontal multiplier A(g, w) was one when the item
+center lay within the worker’s horizontal extent and 0.5
+otherwise. The implemented score was
+S(g, w) = C(g, w)Zc(r)A(g, w).
+(3)
+Detection conﬁdence was used upstream but was not multi-
+plied into this score. Fig. 2 illustrates the geometric quantities
+and conﬁgured class intervals.
+D. Assignment and Item States
+Positive items were assigned separately for each class. With
+Gc candidate items and W workers, the score matrix had Gc
+rows and W + Gc columns for the required classes: one slot
+per worker and one zero-score dummy slot per item. The real
+assignment objective was
+max
+X
+X
+g
+X
+w
+S(g, w)Xgw,
+subject to
+X
+w
+Xgw ≤1,
+X
+g
+Xgw ≤1,
+Xgw ∈{0, 1}.
+(4)
+The code minimized the negated score matrix using SciPy’s
+linear assignment solver. SciPy documents a modiﬁed Jonker–
+Volgenant implementation [22]. Assigned pairs with scores
+below 0.25 were discarded after optimization. Workers shorter
+than 40 pixels in the caller-image coordinate system were
+marked unknown; their assignments were also discarded after
+optimization.
+No-helmet detections followed a separate greedy best-score
+rule with the same acceptance threshold. They set helmet
+status to absent only when no positive helmet had already
+been assigned. For sufﬁciently tall workers, any remaining
+unassigned required item was treated as absent. Helmet, vest,
+and goggles were required by the inspected conﬁguration.
+Thus, the default decision rule used missing positive evidence
+as an absence indication. It did not require a negative class for
+every item, and it did not implement a frame-edge visibility
+test.
+E. Temporal Decision Rule and Algorithm
+Each worker identiﬁer and required item had a state in the
+set compliant, onset, violating, or clearing. On the ﬁrst absent-
+item observation, the onset accumulator was initialized to
+the supplied elapsed interval. Subsequent absent-item updates
+accumulated time and opened an event when the onset thresh-
+old was reached. A present-item observation during onset
+reset that pending decision. An open event entered clearing
+after a present-item observation and closed after subsequent
+compliant updates reached the clearance threshold. Renewed
+absence during clearing restored the violating state. Unknown
+observations left state and timers unchanged.
+The conﬁgured onset and clearance settings were 2.0 s
+and 1.5 s. Threshold comparisons occurred on updates after
+entry to the corresponding pending state. Consequently, a zero-
+second onset setting still required a later violating update.
+Unknown or missing observations did not reset accumulated
+onset evidence.
+Algorithm 1: Frame-to-event processing. For each selected
+frame, detections and available identities were obtained. Per-
+son boxes and item boxes were separated. Equations (1)–(3)
+
+4
+helmet
+vest
+0.10H padding
+Worker box (schematic)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Normalized vertical item-center position
+Helmet
+Goggles
+Vest
+No-helmet
+0.00–0.25
+0.00–0.30
+0.20–0.75
+0.00–0.20
+Soft body-position intervals
+Fig. 2. Geometric quantities used for spatial assignment. Left: illustrative worker, helmet, vest, and padded extent. Right: intervals in which the vertical factor
+equals one; the weight decreases linearly outside these intervals. The drawing is a method schematic, not a labeled experimental frame.
+formed class-speciﬁc scores, and Eq. (4) determined positive-
+item assignments. Low-score and small-worker assignments
+were discarded, negative head evidence was resolved, and
+remaining required items received present, absent, or unknown
+states. Valid worker identities then indexed the temporal
+state machine, whose callbacks recorded opening and closing
+events.
+The application supplies the same source-time intervals used
+by the frame iterator to the compliance tracker. File inputs use
+video timestamps, while webcam and RTSP inputs use elapsed
+monotonic timestamps.
+F. Event Storage
+State is stored for each worker-item pair, allowing helmet
+and vest events for the same worker to open and close inde-
+pendently. A new track identity starts a separate state record.
+Opening callbacks save the current source frame and create
+a database record; closing callbacks update the corresponding
+open record. Notiﬁcation cooldown is conﬁgured at 60 s for
+the same worker-item pair.
+The frame stored before each tracker update is the frame
+available to an event-opening callback. Snapshot cleanup
+checks ﬁle modiﬁcation times at video-session start and
+removes ﬁles older than 30 days. Upload cleanup in the
+secondary image application runs at application startup. These
+trigger-based checks do not impose a continuously enforced
+maximum storage age.
+TABLE I
+RECOUNTED LOCAL IMAGES AND ANNOTATED INSTANCES
+Quantity
+Training
+Validation
+Test
+Images
+1358
+169
+171
+Helmet
+2833
+372
+326
+Vest
+1719
+226
+192
+No-helmet
+601
+69
+60
+Goggles
+412
+56
+64
+Person
+3775
+469
+430
+IV. EXPERIMENTAL SETUP
+A. Dataset and Partition Checks
+The local CHVG conversion merged blue, red, white, and
+yellow hardhats into helmet; mapped head to no-helmet and
+glass to goggles; and retained vest and person. The source
+dataset record is the CHVG Dataset on Figshare [23]. The
+conversion code clamped boxes to image boundaries, excluded
+invalid boxes, and normalized center coordinates and dimen-
+sions. Its split routine shufﬂed image pairs with a default seed
+of 42.
+Table I gives counts obtained directly from the current label
+ﬁles and covers the ﬁve classes used by the trained detector.
+Every counted image had a corresponding label ﬁle. The 171
+test images contained 1,072 annotated objects.
+Byte-level Message Digest 5 (MD5) checks found no iden-
+tical ﬁles shared between training and either validation or test.
+A separate 64-bit difference-hash screen compared grayscale
+images resized to nine by eight pixels with LANCZOS resam-
+pling, including horizontally mirrored training images. Four
+
+5
+test images had a minimum Hamming distance no greater
+than three and were excluded for the de-duplicated evaluation;
+six validation images had distance zero. This ﬁltering reduces
+direct visual similarity.
+B. Training and Checkpoint Provenance
+The
+supplied
+checkpoint
+recorded
+initialization
+from
+yolo11s.pt, a conﬁgured maximum of 100 epochs, pa-
+tience 20, batch size 16, image size 640, seed zero, and
+automatic optimizer selection. Its retained history contained
+83 epochs. Stored augmentation settings included horizontal-
+ﬂip probability 0.5, mosaic probability 1.0, translation 0.1, and
+scale 0.5.
+The checkpoint recorded Ultralytics 8.4.120. The adjacent
+local training log contained a different, shorter run and was not
+used as the history of this checkpoint. The selected checkpoint
+epoch and resolved optimizer were not recorded.
+C. Detector Evaluation
+The recorded central processing unit (CPU) detector evalu-
+ation used Python 3.14.7, PyTorch 2.14.1+cpu, and Ultralytics
+8.4.171. The supplied weights were evaluated on the existing
+test partition at image size 640, batch size eight, conﬁdence
+ﬂoor 0.001, and non-maximum suppression IoU 0.70. The new
+controlled spatial comparison used Ultralytics 8.4.174 with the
+same Python and PyTorch versions. The checkpoint checksum
+and unrounded results accompany the evaluation materials.
+Precision and recall were reported at the evaluator’s selected
+precision–recall operating point. Video processing and the
+spatial comparison used conﬁdence 0.30, with an additional
+video run at 0.10. Average precision (AP) summarized the
+precision–recall curve for each class. AP50 used a matching
+IoU of 0.50; AP50–95 averaged across matching thresholds
+from 0.50 to 0.95 in steps of 0.05. Mean average precision
+(mAP) then averaged AP across the evaluated classes.
+D. Reproducibility and Metric Separation
+The test conﬁguration retained a low conﬁdence ﬂoor so
+that detections across a broad score range could contribute
+to the precision–recall curve. Its non-maximum suppression
+setting controlled overlapping prediction removal. Matching
+IoU thresholds used to calculate average precision served a
+different purpose: they determined the geometric agreement
+required between predictions and annotations. The video conﬁ-
+dence, suppression IoU, and evaluation matching IoU therefore
+describe separate decisions.
+The retained evaluation ﬁles include the checkpoint meta-
+data, partition counts, image-hash comparisons, and unrounded
+detector metrics. This evidence permits the reported detector
+table to be traced to a speciﬁc local partition and supplied
+checkpoint. The stored seed of zero is a conﬁgured training
+value; it is distinct from the conversion routine’s default split
+seed of 42.
+E. Spatial and Temporal Comparisons
+The association ﬁle contained 15 frames from three videos
+and 70 worker records; 68 were not marked occluded. Each
+frame was detected once at image size 640, conﬁdence 0.30,
+and suppression IoU 0.45. Cached boxes were reused across
+all seven score variants: C, Z, A, CZ, CA, ZA, and CZA.
+The same production assignment function handled dummy
+slots, positive-helmet precedence, and worker eligibility. Every
+variant used threshold 0.25, padding 0.10, and minimum
+worker height 40 pixels. The composite output was checked
+for exact equality with the unmodiﬁed production function.
+Reference workers and detections were matched one-to-
+one at IoU at least 0.50, maximizing the number of eligible
+matches and then their overlap. Helmet and vest decisions
+were pooled across workers. A missing or unknown positive
+prediction counted as a false negative for a positive reference.
+All 68 workers matched; none yielded unknown decisions.
+There were 126 positive and ten negative item references.
+Predictions outside these reference records were excluded from
+this conditional status evaluation.
+The archived temporal sweep varied onset over 0.0, 1.0,
+2.0, and 3.0 s and clearance over 0.5, 1.5, and 2.5 s. Its
+reference intervals were generated from detector states with
+hysteresis. Event counts are reported as descriptive outputs of
+these settings.
+The conﬁdence comparison processed six real videos and
+one synthetic clip separately at thresholds 0.30 and 0.10.
+The model and tracker were reset for each video. Each run
+requested 15-FPS source selection, limited the longer frame
+dimension to 640 pixels, and processed at most 300 sampled
+frames per clip. Actual source sampling follows the iterator’s
+frame-selection rule and can differ from 15 FPS. All other
+settings were held ﬁxed. A within-track gap was counted when
+consecutive observations of an ID were separated by more than
+one sampled frame.
+F. Archived Processing Benchmark
+The retained benchmark timed a random 640-by-640 image
+and ﬁxed downstream geometry for two workers and two
+items. It measured resizing, a detector/tracker call, assignment,
+timer updates, and annotation with image encoding. The CPU
+path speciﬁed ten warmup calls and thirty timed iterations;
+the graphics processing unit (GPU) path speciﬁed twenty and
+one hundred, respectively. Capture, network transfer, database
+writes, and notiﬁcation delivery were outside the timed stages.
+V. RESULTS AND DISCUSSION
+A. Reproduced Detector Results
+Table II reports the fresh evaluation. All per-class values
+reproduced the saved test-metric ﬁle to four decimal places.
+The aggregate precision was 0.9173 and recall was 0.8656.
+The lower mAP50–95 value relative to mAP50 indicates
+sensitivity to stricter localization overlap.
+Goggles had the lowest AP50–95, whereas no-helmet had
+the lowest AP50. The dHash-ﬁltered evaluation covered the
+same ﬁve classes and produced aggregate precision 0.9166,
+
+6
+TABLE II
+REPRODUCED DETECTION RESULTS ON 171 TEST IMAGES
+Class
+Precision
+Recall
+AP50
+AP50–95
+Helmet
+.9398
+.9095
+.9461
+.6020
+Vest
+.8869
+.8581
+.9236
+.6410
+No-helmet
+.9149
+.8167
+.8788
+.5671
+Goggles
+.9298
+.8275
+.9123
+.5322
+Person
+.9149
+.9163
+.9510
+.6344
+Mean
+.9173
+.8656
+.9223
+.5953
+TABLE III
+CONTROLLED STATUS COMPARISON ON 68 WORKERS
+Score
+TP
+FN
+Recall (%)
+F1 (%)
+Containment C
+103
+23
+81.75
+89.96
+Vertical Z
+107
+19
+84.92
+91.85
+Horizontal A
+109
+17
+86.51
+92.77
+No horizontal CZ
+103
+23
+81.75
+89.96
+No vertical CA
+103
+23
+81.75
+89.96
+No containment ZA
+106
+20
+84.13
+91.38
+Composite CZA
+103
+23
+81.75
+89.96
+Every row: FP = 0, TN = 10, precision = 100.00%.
+recall 0.8645, mAP50 0.9229, and mAP50–95 0.5951 on 167
+images, compared with 0.9173, 0.8656, 0.9223, and 0.5953
+on the original 171-image partition. The test partition in-
+cluded 430 person instances, 326 helmets, 64 goggles, and
+60 no-helmet instances. Person recall reached 0.9163 while
+no-helmet recall dropped to 0.8167; these per-class values
+describe detector observations before worker-level assignment.
+B. Worker-Item Status Comparison
+Table III gives the controlled comparison at a common
+acceptance threshold of 0.25. Containment alone and the
+composite score each produced 103 true positives and 23
+false negatives. Vertical position alone produced 107 true posi-
+tives, and horizontal alignment alone produced 109. Removing
+containment from the composite increased recall to 84.13%;
+removing either of the other factors left recall at 81.75%.
+The composite score did not improve status recall on these
+records. The comparison measures the behavior of each score
+under the common operating policy. Horizontal alignment
+remains at least 0.5 even outside a worker’s horizontal span, so
+its single-factor variant is permissive at threshold 0.25. Higher
+status recall alone is insufﬁcient to select an ownership rule.
+The observed counts supersede earlier comparisons that varied
+both the score and acceptance policy.
+C. Event Suppression
+At a ﬁxed clearance setting of 1.5 s, increasing the onset
+setting reduced the saved event count from 102 to 13 at 2.0 s,
+a reduction of 87.3%. Table IV shows the matched-clearance
+comparison. The percentage was calculated as 100(102 −
+13)/102.
+The event counts quantify the effect of requiring sustained
+absent-item evidence. The reference intervals were generated
+TABLE IV
+ARCHIVED EVENT COUNTS AT A FIXED 1.5-S CLEARANCE
+Onset (s)
+Opened events
+Reduction (%)
+0.0
+102
+0.0
+1.0
+27
+73.5
+2.0
+13
+87.3
+3.0
+7
+93.1
+TABLE V
+MATCHED DETECTOR-CONFIDENCE COMPARISON
+Measure
+0.30
+0.10
+Change
+Six real videos
+Sampled frames
+1130
+1130
+0
+Track IDs (sum per video)
+89
+96
++7
+Opened events
+53
+55
++2
+Within-track gaps
+117
+98
+-19
+One synthetic clip
+Sampled frames
+119
+119
+0
+Track IDs
+2
+2
+0
+Opened events
+2
+2
+0
+Within-track gaps
+3
+3
+0
+from detector states, so the sweep measures state-machine
+behavior; human event labels are required for alert accuracy.
+D. Conﬁdence and Tracking Comparison
+Table V separates the six real videos from the synthetic clip.
+The real-video runs processed 1,130 sampled frames at each
+conﬁdence. Reducing conﬁdence to 0.10 increased the sum of
+per-video track counts by seven and event openings by two,
+while the within-track gap count decreased by 19. Across all
+seven clips, the corresponding totals were 1,249 frames, 91
+versus 98 tracks, 55 versus 57 events, and 120 versus 101
+gaps.
+The lower threshold admits candidates to the low-score
+tracking interval and changes equipment evidence available
+downstream. The counts therefore describe the response of
+the complete pipeline to the detector-conﬁdence setting.
+E. Tracking and Processing Scope
+An earlier archived tracking run reported 91 track identi-
+ﬁers, 116 temporal gaps, and seven estimated identity switches
+across six real-video rows. Its heuristic deﬁnitions and run
+scope differ from the matched conﬁdence comparison; these
+archived totals are not combined with Table V.
+Table VI reports archived stage means in milliseconds.
+Its 15.69-ms CUDA stage sum corresponds to the saved
+throughput estimate of 63.7 FPS; the CPU sum was 129.10
+ms and 7.7 FPS. The benchmark covers processing stages
+and excludes capture, network transfer, database writes, and
+notiﬁcation delivery. The displayed CPU stage means sum to
+129.11 ms, differing from the archived total by 0.01 ms. Both
+are retained because unrounded measurements are unavailable;
+the discrepancy may reﬂect rounding.
+
+7
+TABLE VI
+ARCHIVED SYNTHETIC STAGE MEANS IN MILLISECONDS
+Stage
+CPU
+CUDA
+Resize
+.50
+.48
+Detection and tracking
+125.31
+12.53
+Spatial assignment
+.20
+.07
+Temporal update
+.01
+.01
+Drawing and encoding
+3.09
+2.60
+Archived total
+129.10
+15.69
+VI. LIMITATIONS AND FUTURE WORK
+A. Data and Evaluation Boundaries
+The detector was evaluated on the existing partition and
+the dHash-ﬁltered subset. Scene-disjoint evaluation, multiple
+training seeds, uncertainty estimates, and matched detector
+baselines are future evaluation requirements. Test-image hash
+ﬁltering does not resolve the six zero-distance validation
+matches or potential effects on checkpoint selection.
+The local exclusion manifest, original AWS execution log,
+selected checkpoint epoch, resolved optimizer and learning-
+rate schedule are not retained. These provenance records are
+required to reproduce the historical training selection. The
+worker-item records were initialized from detector output,
+and the event sweep used detector-derived reference intervals;
+independent ownership and event annotations are required for
+direct accuracy estimates. Only ten negative item labels occur
+in the conditional status comparison, and unmatched predicted
+workers are not scored. Its 100% precision must therefore be
+interpreted within that limited scope.
+Worker-level annotation should include all visible workers,
+explicit equipment ownership, and visibility labels independent
+of detector output. Human-reviewed event intervals should be
+established before selecting temporal thresholds. The temporal
+matcher should use video-speciﬁc identities and exclusive
+event pairs so that one event does not explain several reference
+intervals without an explicit policy.
+B. Implementation and Deployment
+Application and matched-video evaluator timers use source-
+time intervals for ﬁle processing. Track expiry and unknown-
+state behavior also require explicit treatment so that evi-
+dence separated by long gaps is not interpreted as continuous
+observation. Eligibility ﬁltering before assignment deserves
+evaluation because the current post-assignment rejection can
+leave admissible alternatives unused.
+The minimum-height rule approximates visibility but does
+not identify boundary clipping or partial occlusion. Separate
+evaluations for distant workers, overlapping people, low il-
+lumination, and adverse weather would support better vis-
+ibility rules. A measured video benchmark should include
+capture, decoding, storage, and communication, with repeated
+synchronized timings on documented hardware. The retained
+benchmark hardware log, video source/license manifest, and
+identity-labeled tracking run are not available. Within-track
+gaps are heuristic counts, not standard identity-labeled tracking
+metrics. More track IDs may reﬂect additional recovered
+workers or identity fragmentation. Changing detector conﬁ-
+dence also changes equipment observations, so the comparison
+cannot isolate ByteTrack’s second-stage beneﬁt.
+Snapshot cleanup runs when a video session starts, and up-
+load cleanup is implemented at startup in the secondary image
+application. The root application also accepts uploads but has
+no equivalent cleanup call. Continuous retention enforcement
+across application entry points remains incomplete. Access
+control and privacy-preserving cropping remain deployment
+requirements. Track identiﬁers represent trajectories and are
+not biometric identities.
+VII. CONCLUSION
+The pipeline integrates YOLO11s detection, ByteTrack
+identities, geometric assignment, and temporal event rules.
+Detector evaluation produced mAP50 0.9223 and mAP50–95
+0.5953 on 171 images, and 0.9229 and 0.5951 after ﬁltering
+four close hash matches. The controlled spatial comparison
+gave 81.75% recall for the composite score, with no improve-
+ment over containment alone. The event sweep and conﬁdence
+comparison show how operating settings alter recorded event
+and track counts. Source-time intervals and event-opening
+snapshots connect these decisions to the processed video.
+The contribution is a documented monitoring implementation
+with measured component behavior and explicit evaluation
+boundaries.
+DISCLOSURE
+OpenAI
+Codex
+assisted
+with
+source-code
+inspection,
+evaluation-script preparation, manuscript revision, and LaTeX
+editing. Python with Ultralytics and PyTorch was used for
+inference; OpenCV for video processing; SciPy for assign-
+ment; and Matplotlib for diagrams. Tectonic compiled the
+manuscript, and Poppler and PyMuPDF supported PDF in-
+spection. A synthetic video was included only in the separately
+reported comparison; its generation provenance is not docu-
+mented in the available records. The authors are responsible
+for the ﬁnal content and submission.
+REFERENCES
+[1] J. Wu, N. Cai, W. Chen, H. Wang, and G. Wang, “Automatic detection
+of hardhats worn by construction personnel: A deep learning approach
+and benchmark dataset,” Automation in Construction, vol. 106, Art. no.
+102894, 2019, doi: 10.1016/j.autcon.2019.102894.
+[2] N. D. Nath, A. H. Behzadan, and S. G. Paal, “Deep learning for
+site safety: Real-time detection of personal protective equipment,”
+Automation in Construction, vol. 112, Art. no. 103085, 2020, doi:
+10.1016/j.autcon.2020.103085.
+[3] M. Ferdous and S. M. M. Ahsan, “PPE detector: a YOLO-based
+architecture to detect personal protective equipment (PPE) for construc-
+tion sites,” PeerJ Computer Science, vol. 8, Art. no. e999, 2022, doi:
+10.7717/peerj-cs.999.
+[4] J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, “You only
+look once: Uniﬁed, real-time object detection,” in Proc. IEEE Conf.
+Computer Vision and Pattern Recognition, 2016, pp. 779–788, doi:
+10.1109/CVPR.2016.91.
+[5] R. Girshick, “Fast R-CNN,” in Proc. IEEE Int. Conf. Computer Vision,
+2015, pp. 1440–1448, doi: 10.1109/ICCV.2015.169.
+[6] S. Ren, K. He, R. Girshick, and J. Sun, “Faster R-CNN: Towards
+real-time object detection with region proposal networks,” IEEE Trans.
+Pattern Anal. Mach. Intell., vol. 39, no. 6, pp. 1137–1149, 2017, doi:
+10.1109/TPAMI.2016.2577031.
+
+8
+[7] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for
+image recognition,” in Proc. IEEE Conf. Computer Vision and Pattern
+Recognition, 2016, pp. 770–778, doi: 10.1109/CVPR.2016.90.
+[8] T.-Y. Lin, P. Dollár, R. Girshick, K. He, B. Hariharan, and S. Belongie,
+“Feature pyramid networks for object detection,” in Proc. IEEE Conf.
+Computer Vision and Pattern Recognition, 2017, pp. 936–944, doi:
+10.1109/CVPR.2017.106.
+[9] J. Dai et al., “Deformable convolutional networks,” in Proc. IEEE Int.
+Conf. Computer Vision, 2017, pp. 764–773, doi: 10.1109/ICCV.2017.89.
+[10] T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, “Focal loss for
+dense object detection,” in Proc. IEEE Int. Conf. Computer Vision, 2017,
+pp. 2999–3007, doi: 10.1109/ICCV.2017.324.
+[11] K. He, G. Gkioxari, P. Dollár, and R. Girshick, “Mask R-CNN,” in
+Proc. IEEE Int. Conf. Computer Vision, 2017, pp. 2980–2988, doi:
+10.1109/ICCV.2017.322.
+[12] Z. Tian, C. Shen, H. Chen, and T. He, “FCOS: Fully convolutional one-
+stage object detection,” in Proc. IEEE Int. Conf. Computer Vision, 2019,
+pp. 9626–9635, doi: 10.1109/ICCV.2019.00972.
+[13] K. Duan, S. Bai, L. Xie, H. Qi, Q. Huang, and Q. Tian, “CenterNet:
+Keypoint triplets for object detection,” in Proc. IEEE/CVF Int. Conf.
+Computer Vision, 2019, pp. 6568–6577, doi: 10.1109/ICCV.2019.00667.
+[14] M. Tan, R. Pang, and Q. V. Le, “EfﬁcientDet: Scalable and efﬁcient ob-
+ject detection,” in Proc. IEEE Conf. Computer Vision and Pattern Recog-
+nition, 2020, pp. 10778–10787, doi: 10.1109/CVPR42600.2020.01079.
+[15] N.
+Bodla,
+B.
+Singh,
+R.
+Chellappa,
+and
+L.
+S.
+Davis,
+“Soft-
+NMS—improving
+object
+detection
+with
+one
+line
+of
+code,”
+in
+Proc. IEEE Int. Conf. Computer Vision, 2017, pp. 5562–5570, doi:
+10.1109/ICCV.2017.593.
+[16] H. Rezatoﬁghi et al., “Generalized intersection over union: A met-
+ric and a loss for bounding box regression,” in Proc. IEEE Conf.
+Computer Vision and Pattern Recognition, 2019, pp. 658–666, doi:
+10.1109/CVPR.2019.00075.
+[17] S. Chen and K. Demachi, “Towards on-site hazards identiﬁcation of
+improper use of personal protective equipment using deep learning-
+based geometric relationships and hierarchical scene graph,” Au-
+tomation in Construction, vol. 125, Art. no. 103619, 2021, doi:
+10.1016/j.autcon.2021.103619.
+[18] N. Wojke, A. Bewley, and D. Paulus, “Simple online and realtime
+tracking with a deep association metric,” in Proc. IEEE Int. Conf. Image
+Processing, 2017, pp. 3645–3649, doi: 10.1109/ICIP.2017.8296962.
+[19] A. Bewley, Z. Ge, L. Ott, F. Ramos, and B. Upcroft, “Simple online and
+realtime tracking,” in Proc. IEEE Int. Conf. Image Processing, 2016, pp.
+3464–3468, doi: 10.1109/ICIP.2016.7533003.
+[20] Y.
+Zhang
+et
+al.,
+“ByteTrack:
+Multi-object
+tracking
+by
+associating
+every
+detection
+box,”
+arXiv:2110.06864,
+2022,
+doi:
+10.48550/arXiv.2110.06864.
+[21] G. Jocher and J. Qiu, “Ultralytics YOLO11,” software, 2024. [Online].
+Available: https://docs.ultralytics.com/models/yolo11/. Accessed: Oct.
+10, 2026.
+[22] SciPy Developers, “linear_sum_assignment,” SciPy Documentation.
+[Online]. Available: https://docs.scipy.org/doc/scipy/reference/generated/
+scipy.optimize.linear_sum_assignment.html. Accessed: Oct. 10, 2026.
+[23] M. Ferdous and S. M. M. Ahsan, “CHVG Dataset,” Figshare, dataset,
+2022, doi: 10.6084/m9.ﬁgshare.19625166.v1.

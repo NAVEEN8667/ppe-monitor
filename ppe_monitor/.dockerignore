@@ -1,0 +1,19 @@
+.git/
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Ignore large training data
+train/CHVG-Dataset/
+train/data/
+
+# Ignore runtime user data
+uploads/
+reports/
+data/snapshots/
+data/videos/
+data/*.db

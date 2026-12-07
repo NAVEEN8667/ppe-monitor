@@ -1,0 +1,5 @@
+Method,Total Workers,Precision (%),Recall (%),F1 (%),Misattributions
+Vertical,68,100.0,86.51,92.77,0
+Horizontal,68,100.0,86.51,92.77,0
+Containment,68,100.0,86.51,92.77,0
+Composite,68,100.0,81.75,89.96,0

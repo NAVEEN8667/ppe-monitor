@@ -1,0 +1,16 @@
+Flask>=3.0.3
+Werkzeug>=3.0.3
+Jinja2>=3.1.4
+click>=8.1.7
+itsdangerous>=2.2.0
+MarkupSafe>=2.1.5
+
+# ── YOLOv11 inference & training ─────────────────────────────────
+ultralytics>=8.3.0
+opencv-python>=4.10.0
+
+# ── Optional: Roboflow dataset download ─────────────────────────
+# roboflow>=1.1.0
+
+# ── Optional: Pillow (use 11+ on Python 3.14+) ──────────────────
+# Pillow>=11.0.0

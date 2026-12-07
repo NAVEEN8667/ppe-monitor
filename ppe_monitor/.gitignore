@@ -1,0 +1,60 @@
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local environment / secrets
+.env
+.env.*
+*.pem
+*.key
+
+# AWS state files (never commit)
+.aws_ami_id.txt
+.aws_instance_id.txt
+.aws_public_ip.txt
+.aws_sg_id.txt
+
+# Runtime-generated app folders
+uploads/
+reports/
+
+# Video pipeline runtime data
+data/snapshots/
+data/videos/
+data/*.db
+
+# Model weights (large binary files)
+*.pt
+*.onnx
+*.engine
+*.torchscript
+
+# Training datasets
+train/CHVG-Dataset/
+train/data/
+
+# Common archives/build artifacts
+*.zip
+*.tar
+*.tar.gz
+*.7z
+build/
+dist/

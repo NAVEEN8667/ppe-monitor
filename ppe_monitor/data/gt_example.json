@@ -1,0 +1,22 @@
+[
+  {"_note": "FORMAT-ONLY FAKE DATA, DO NOT USE IN ANY RESULT"},
+  {"video": "10810476-hd_1920_1080_30fps.mp4", "frame": 0, "track_id": 1, "bbox": [10, 10, 50, 100], "helmet": true, "vest": true, "goggles": false},
+  {"video": "10810476-hd_1920_1080_30fps.mp4", "frame": 0, "track_id": 2, "bbox": [100, 10, 150, 100], "helmet": false, "vest": true, "goggles": null},
+  {"video": "10810476-hd_1920_1080_30fps.mp4", "frame": 1, "track_id": 1, "bbox": [12, 12, 52, 102], "helmet": true, "vest": true, "goggles": false},
+  {"video": "10810476-hd_1920_1080_30fps.mp4", "frame": 1, "track_id": 2, "bbox": [102, 12, 152, 102], "helmet": false, "vest": true, "goggles": null},
+  {"video": "10810476-hd_1920_1080_30fps.mp4", "frame": 2, "track_id": 1, "bbox": [15, 15, 55, 105], "helmet": true, "vest": true, "goggles": false},
+  {"video": "10810476-hd_1920_1080_30fps.mp4", "frame": 2, "track_id": 2, "bbox": [105, 15, 155, 105], "helmet": false, "vest": true, "goggles": null},
+  {"video": "13751987-uhd_3840_2160_50fps.mp4", "frame": 0, "track_id": 10, "bbox": [20, 20, 60, 120], "helmet": true, "vest": false, "goggles": false},
+  {"video": "13751987-uhd_3840_2160_50fps.mp4", "frame": 1, "track_id": 10, "bbox": [22, 22, 62, 122], "helmet": true, "vest": false, "goggles": false},
+  {"video": "13751987-uhd_3840_2160_50fps.mp4", "frame": 2, "track_id": 10, "bbox": [25, 25, 65, 125], "helmet": true, "vest": false, "goggles": false},
+  {"video": "19832492-hd_1920_1080_25fps.mp4", "frame": 10, "track_id": 5, "bbox": [200, 200, 250, 300], "helmet": true, "vest": true, "goggles": true},
+  {"video": "19832492-hd_1920_1080_25fps.mp4", "frame": 11, "track_id": 5, "bbox": [202, 202, 252, 302], "helmet": true, "vest": true, "goggles": true},
+  {"video": "7668157-hd_1080_1920_25fps.mp4", "frame": 5, "track_id": 7, "bbox": [50, 50, 90, 150], "helmet": false, "vest": false, "goggles": false},
+  {"video": "7668157-hd_1080_1920_25fps.mp4", "frame": 6, "track_id": 7, "bbox": [52, 52, 92, 152], "helmet": false, "vest": false, "goggles": false},
+  {"video": "8964731-uhd_3840_2160_25fps.mp4", "frame": 30, "track_id": 8, "bbox": [300, 100, 350, 200], "helmet": true, "vest": null, "goggles": null},
+  {"video": "8964731-uhd_3840_2160_25fps.mp4", "frame": 31, "track_id": 8, "bbox": [302, 102, 352, 202], "helmet": true, "vest": null, "goggles": null},
+  {"video": "8965542-uhd_2160_3840_25fps.mp4", "frame": 100, "track_id": 9, "bbox": [150, 50, 190, 150], "helmet": false, "vest": true, "goggles": true},
+  {"video": "8965542-uhd_2160_3840_25fps.mp4", "frame": 101, "track_id": 9, "bbox": [152, 52, 192, 152], "helmet": false, "vest": true, "goggles": true},
+  {"video": "8965542-uhd_2160_3840_25fps.mp4", "frame": 102, "track_id": 9, "bbox": [155, 55, 195, 155], "helmet": false, "vest": true, "goggles": true},
+  {"video": "8965542-uhd_2160_3840_25fps.mp4", "frame": 103, "track_id": 9, "bbox": [158, 58, 198, 158], "helmet": false, "vest": true, "goggles": true}
+]

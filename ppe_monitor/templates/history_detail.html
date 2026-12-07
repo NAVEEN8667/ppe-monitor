@@ -1,0 +1,197 @@
+{% extends "layout.html" %}
+{% block title %}Session — {{ session.name }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.snap-thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; cursor: pointer; }
+.kpi-val { font-size: 2rem; font-weight: 800; line-height: 1; }
+.chart-wrap { position: relative; height: 220px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+    <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+    <div>
+      <h1 class="h3 fw-bold mb-0">{{ session.name }}</h1>
+      <p class="text-muted small mb-0">
+        Source: <code>{{ session.source }}</code> &nbsp;|&nbsp;
+        Session ID: <code>{{ session.id[:8] }}</code>
+      </p>
+    </div>
+  </div>
+
+  <!-- KPI row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card bg-dark border-secondary text-center p-3">
+        <div class="kpi-val text-danger">{{ violations | length }}</div>
+        <small class="text-muted">Total Violations</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card bg-dark border-secondary text-center p-3">
+        <div class="kpi-val text-warning">{{ by_worker | length }}</div>
+        <small class="text-muted">Workers Flagged</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card bg-dark border-secondary text-center p-3">
+        {% set dur = ((session.ended_at or session.started_at) - session.started_at) | int %}
+        <div class="kpi-val text-info">{{ dur }}s</div>
+        <small class="text-muted">Duration</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card bg-dark border-secondary text-center p-3">
+        {% set most = by_item | dictsort(by='value', reverse=true) | first %}
+        <div class="kpi-val text-accent">{{ most[0] if most else '—' }}</div>
+        <small class="text-muted">Most Violated Item</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card bg-dark border-secondary p-3">
+        <h6 class="fw-semibold mb-3">Violations Over Time</h6>
+        <div class="chart-wrap"><canvas id="chartTime"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-dark border-secondary p-3">
+        <h6 class="fw-semibold mb-3">By PPE Item</h6>
+        <div class="chart-wrap"><canvas id="chartItem"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-dark border-secondary p-3">
+        <h6 class="fw-semibold mb-3">By Worker ID</h6>
+        <div class="chart-wrap"><canvas id="chartWorker"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Violation table -->
+  <div class="card bg-dark border-secondary">
+    <div class="card-header border-secondary">
+      <h6 class="mb-0 fw-semibold">Violation Timeline</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0 small">
+        <thead>
+          <tr>
+            <th>#</th><th>Worker</th><th>Item</th>
+            <th>Started</th><th>Ended</th><th>Duration</th><th>Snapshot</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in violations %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td><span class="badge bg-secondary">W{{ v.track_id }}</span></td>
+            <td class="fw-semibold text-danger">{{ v.item | upper }}</td>
+            <td>{{ '%.1f' | format(v.start_ts) }}s</td>
+            <td>{{ '%.1f' | format(v.end_ts) if v.end_ts else '<span class="text-success">Open</span>' | safe }}</td>
+            <td>
+              {% if v.end_ts %}
+                {{ '%.1f' | format(v.end_ts - v.start_ts) }}s
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if v.snapshot_path %}
+                <img class="snap-thumb"
+                     src="{{ url_for('snapshot_file', filename=v.snapshot_path | basename) }}"
+                     alt="snapshot"
+                     data-bs-toggle="tooltip"
+                     title="W{{ v.track_id }} — {{ v.item }}">
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not violations %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No violations recorded.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// ── Data from server ──────────────────────────────────────────────────────
+const overTime  = {{ over_time  | tojson }};
+const byItem    = {{ by_item    | tojson }};
+const byWorker  = {{ by_worker  | tojson }};
+
+const CHART_DEFAULTS = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { labels: { color: '#aaa', font: { size: 11 } } } },
+  scales: {
+    x: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+    y: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true },
+  },
+};
+
+// Violations over time
+new Chart(document.getElementById('chartTime'), {
+  type: 'bar',
+  data: {
+    labels: overTime.map(d => d.time.toFixed(0) + 's'),
+    datasets: [{
+      label: 'Violations',
+      data: overTime.map(d => d.count),
+      backgroundColor: 'rgba(239,68,68,0.7)',
+      borderRadius: 4,
+    }],
+  },
+  options: CHART_DEFAULTS,
+});
+
+// By item
+new Chart(document.getElementById('chartItem'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(byItem).map(k => k.charAt(0).toUpperCase() + k.slice(1)),
+    datasets: [{
+      data: Object.values(byItem),
+      backgroundColor: ['#ef4444','#f97316','#eab308','#22c55e'],
+    }],
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { color: '#aaa', font: { size: 10 } } } },
+  },
+});
+
+// By worker
+new Chart(document.getElementById('chartWorker'), {
+  type: 'bar',
+  data: {
+    labels: byWorker.map(w => 'W' + w.track_id),
+    datasets: [{
+      label: 'Violations',
+      data: byWorker.map(w => w.count),
+      backgroundColor: 'rgba(249,115,22,0.7)',
+      borderRadius: 4,
+    }],
+  },
+  options: { ...CHART_DEFAULTS, indexAxis: 'y' },
+});
+
+// Tooltips for snapshots
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el =>
+  new bootstrap.Tooltip(el));
+</script>
+{% endblock %}

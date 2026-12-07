@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% block title %}Session History{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-0"><i class="bi bi-clock-history text-accent me-2"></i>Session History</h1>
+      <p class="text-muted small mb-0">All past monitoring sessions</p>
+    </div>
+    <a href="{{ url_for('live') }}" class="btn btn-accent btn-sm">
+      <i class="bi bi-camera-video me-1"></i>Go Live
+    </a>
+  </div>
+
+  {% if not sessions %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-inbox display-4 d-block mb-3"></i>
+    <p>No sessions recorded yet. Start a live monitoring session first.</p>
+  </div>
+  {% else %}
+  <div class="card bg-dark border-secondary">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Session</th>
+            <th>Source</th>
+            <th>Started</th>
+            <th>Duration</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td>
+              <span class="fw-semibold">{{ s.name }}</span><br>
+              <small class="text-muted">{{ s.id[:8] }}</small>
+            </td>
+            <td class="text-muted small">{{ s.source | truncate(40) }}</td>
+            <td class="small">{{ (s.started_at | int) | datetimeformat if datetimeformat is defined else s.started_at | round(0) | int }}</td>
+            <td class="small">
+              {% if s.ended_at %}
+                {{ ((s.ended_at - s.started_at) | int) }}s
+              {% else %}
+                <span class="text-success">Live</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('history_detail', session_id=s.id) }}"
+                 class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-bar-chart me-1"></i>Analytics
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

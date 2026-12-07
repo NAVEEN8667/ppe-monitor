@@ -1,0 +1,262 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{color}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Temporally Consistent PPE Compliance Monitoring on Construction Sites via Constrained Bipartite Association and Hysteresis Debouncing}
+
+\author{Praneetha~R~S%
+        \thanks{P. R. S. is with the Department of Computer Science and Engineering, Kongu Engineering College, Perundurai, Erode, Tamil Nadu 638060, India.}%
+        \thanks{[TODO: Add faculty advisor / co-author names and email contacts.]}%
+}
+
+\markboth{Manuscript submitted for review,~2026}%
+{Praneetha: Temporally Consistent PPE Compliance Monitoring via Constrained Association and Debouncing}
+
+\maketitle
+
+\begin{abstract}
+Automated monitoring of personal protective equipment (PPE) compliance on construction sites requires not only detecting helmets and vests but also binding each item to the correct worker and suppressing transient detection dropouts. This paper presents an integrated vision pipeline coupling YOLOv11s detection with ByteTrack multi-object tracking, zone-constrained Hungarian bipartite assignment with anatomical body-zone priors, and a dual-threshold temporal hysteresis state machine. Evaluated on a held-out CHVG PPE test partition (171 images), the detector achieves precision~0.917, recall~0.866, and $\text{mAP}_{50}$~0.922. On a laptop with an NVIDIA RTX~3050 GPU, the YOLOv11s detection stage benchmarks at 15.69\,ms per frame; end-to-end CPU processing totals 129.1\,ms per frame. Association and temporal components are evaluated descriptively; human-labelled ground truth for these stages is pending.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Personal protective equipment, construction site safety, object detection, YOLOv11, ByteTrack, bipartite matching, Hungarian algorithm, temporal hysteresis, debouncing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{C}{onstruction} sites represent high-risk industrial work environments characterized by dynamic workflows, heavy machinery, and elevated physical hazards. According to global occupational safety organizations including the Occupational Safety and Health Administration (OSHA), falls, struck-by incidents, and falling debris constitute the primary causes of severe and fatal construction trauma \cite{fang2018deep, delhi2020computer}. Rigorous wearing of personal protective equipment (PPE)---notably hard hats (helmets), high-visibility reflective vests, and safety goggles---remains the foremost physical barrier against catastrophic injury. Nevertheless, manual safety inspection by designated safety officers is inherently intermittent, resource-intensive, and prone to human oversight in large or multi-level job sites \cite{mneymneh2018automated, wu2019automatic}.
+
+In response, computer vision systems leveraging deep learning have emerged as promising mechanisms for autonomous and automated compliance auditing. Early methods treated PPE monitoring as an isolated object detection task, employing convolutional neural networks such as Faster R-CNN, SSD, or early YOLO architectures to locate helmets and workers as uncoupled bounding boxes \cite{wu2019automatic, li2020realtime}. While effective at identifying whether PPE items are present somewhere within an image, these unconstrained detection systems encounter substantial operational failure modes when deployed in continuous multi-worker video surveillance:
+\begin{enumerate}
+    \item \textbf{Spatial Association Ambiguity:} A detector produces independent bounding boxes for workers, helmets, and vests. In crowded multi-worker scenes or during close physical collaboration, determining which detected helmet belongs to which worker is non-trivial. Simple Euclidean distance or unconstrained intersection-over-union (IoU) heuristics frequently misattribute one worker's protective gear to an adjacent bareheaded colleague, masking legitimate safety infractions.
+    \item \textbf{Negative Evidence vs. Absence Assumption:} Most industrial datasets label only positive PPE instances. When a detector fails to predict a helmet, the system must choose whether to infer a safety violation from absence or wait for explicit evidence of a bare head. In the presence of partial occlusion or low contrast, assuming that absence equals violation causes intolerable false alarm spikes.
+    \item \textbf{Temporal Flicker and False Alarms:} On continuous video streams, frame-by-frame classifiers are sensitive to transient head turns, motion blur, camera jitter, and temporary line-of-sight occlusion. A worker correctly wearing safety gear may suffer a single-frame detection miss, resulting in rapid alert fluttering and alarm fatigue for site supervisors.
+\end{enumerate}
+
+To address these challenges, we introduce an integrated, temporally consistent PPE monitoring framework designed for edge execution. The system couples single-pass YOLOv11s detection with ByteTrack worker tracking to maintain persistent trajectory identities across frames. Spatial gear binding is formulated as a zone-constrained bipartite matching problem solved via the Hungarian algorithm, incorporating strict anatomical bounds (e.g., helmets must lie in the cranial zone; vests must occupy the thoracic region) and capacity constraints ensuring a worker cannot claim multiple helmets. A tri-state logic classifies each worker as compliant, non-compliant, or occluded/unknown, suppressing alerts when visual information is insufficient. Finally, a dual-threshold temporal hysteresis state machine acts as a low-pass filter over the detection stream, requiring non-compliance to persist for an onset duration $T_{onset}$ before opening an official violation event.
+
+The primary contributions of this work are:
+\begin{itemize}
+    \item A unified, single-pass video pipeline integrating YOLOv11s and ByteTrack that tracks multiple workers concurrently and preserves persistent spatial track identities across occlusions without auxiliary re-identification networks.
+    \item A zone-constrained bipartite assignment formulation utilizing the Hungarian algorithm with anatomical body-zone priors, one-to-one capacity limits, and tri-state occlusion filtering to prevent cross-worker gear misattribution.
+    % [TODO: insert measured alert churn reduction once human GT available]
+    \item A dual-threshold temporal hysteresis state machine that converts noisy frame-level detections into debounced, audit-ready violation events with snapshot logging.
+    \item Empirical evaluation on held-out test splits, multi-video tracking stability profiling across six site video sequences plus one synthetic sequence, and ablation of decision policies (absence vs.\ positive evidence).
+\end{itemize}
+
+\section{Related Work}
+\subsection{Vision-Based PPE Detection in Construction}
+Vision-based automated monitoring has evolved from handcrafted visual features (e.g., color histograms, HOG descriptors) to deep convolutional neural networks \cite{fang2018deep, mneymneh2018automated}. Wu~\textit{et al.}~\cite{wu2019automatic} adapted YOLOv3 for hard hat detection, demonstrating improvements in processing speed. Li~\textit{et al.}~\cite{li2020realtime} applied deep learning to safety helmet detection in complex environments. Nath~\textit{et al.}~\cite{nath2020deep} introduced the Pictor dataset and evaluated multi-class PPE detection across workers, hard hats, and vests. While these works established high benchmark mAP scores on static images, they predominantly treat PPE detection as a decoupled box-regression problem, leaving worker-level association and temporal aggregation unaddressed.
+
+\subsection{Worker Tracking and Spatial Association}
+To infer worker-specific compliance, recent studies have explored two-stage architectures and spatial grouping heuristics. Two-stage approaches first crop detected person bounding boxes and subsequently execute fine-grained sub-detectors or classification networks on each cropped patch \cite{xiao2021ppe}. Although conceptually straightforward, two-stage pipelines scale linearly $\mathcal{O}(N)$ in the number of visible workers~$N$, introducing redundant convolutional passes and latency penalties in crowded scenes.
+
+Conversely, spatial heuristics evaluate geometric proximity between simultaneously predicted boxes. Fang~\textit{et al.}~\cite{fang2018deep} studied vision-based safety monitoring on construction sites. However, unconstrained center-distance or box-containment heuristics degenerate when workers overlap in dense clusters. If two workers stand in close proximity, an unconstrained distance metric can assign two helmets to a single worker while leaving an adjacent worker unassigned. In contrast, our approach formulates worker-gear binding as a bipartite assignment problem solved via the Hungarian method~\cite{kuhn1955hungarian}, enforcing strict anatomical zone priors and one-to-one capacity constraints in $\mathcal{O}(K^3)$ time via the Kuhn--Munkres algorithm, where $K = \max(M, |\mathcal{G}|)$.
+
+\subsection{Multi-Object Tracking and Temporal Verification}
+Translating frame-level detections into consistent temporal trajectories requires multi-object tracking (MOT). The Simple Online and Realtime Tracking (SORT) family \cite{bewley2016simple, wojke2017simple} established the paradigm of Kalman filter state prediction coupled with spatial association. Zhang \textit{et al.} \cite{zhang2022bytetrack} introduced ByteTrack, which preserves low-confidence detection boxes and matches them to active trajectories, thereby recovering workers during heavy occlusion or scale variations. 
+
+In video surveillance, raw frame-level outputs inevitably exhibit high-frequency detection dropout due to momentary motion blur, head orientation changes, and environmental lighting shifts. Delhi~\textit{et al.}~\cite{delhi2020computer} surveyed computer-vision-based safety monitoring in construction. While some systems employ simple moving-average windows, sliding windows suffer from boundary lag and symmetric delay during both onset and clearing phases. Our framework implements an explicit dual-threshold hysteresis state machine ($T_{onset}$ and $T_{clear}$), decoupling violation onset verification from recovery clearance.
+
+\section{Proposed Methodology}
+\subsection{System Architecture}
+The proposed monitoring architecture processes continuous RTSP/MJPEG video streams or local video feeds through a four-stage sequential pipeline, illustrated conceptually in Fig.~\ref{fig:pipeline}:
+\begin{enumerate}
+    \item \textbf{Frame Ingestion and Pre-Processing:} Frames are captured at a target rate of 15 frames per second (FPS) and resized to $640 \times 640$ pixels, preserving aspect ratios via letterbox padding.
+    \item \textbf{Detection and Tracking Backbone:} YOLOv11s extracts class labels, confidence scores, and bounding boxes, while ByteTrack updates worker trajectory identities.
+    \item \textbf{Constrained Bipartite Spatial Association:} PPE items are mapped to tracked workers using anatomical body-zone priors and the Hungarian algorithm.
+    \item \textbf{Temporal Debouncing and Event Logging:} A state machine filters transient dropouts, issuing persistent alerts and storing infraction records in an SQLite audit database.
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{panel_success.png}
+\caption{Overview of the spatial binding stage under worker crowding. The YOLOv11s detector predicts bounding boxes for persons and PPE items; ByteTrack assigns persistent track IDs to person boxes only; the Hungarian algorithm then binds PPE items to person tracks based on anatomical zones and one-to-one capacity constraints.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Detection Backbone and Worker Tracking}
+We deploy YOLOv11s as the primary multi-class feature extraction and bounding-box regression engine. YOLOv11 introduces optimized cross-stage partial architectures and depthwise separable convolutions that maximize feature extraction efficiency on edge platforms. The network is configured to predict five mutually exclusive classes:
+\begin{equation}
+\mathcal{C} = \{\text{helmet}, \text{vest}, \text{no-helmet}, \text{goggles}, \text{person}\}
+\end{equation}
+Let $\mathcal{D}_t = \{(b_i, c_i, s_i)\}_{i=1}^{P}$ denote the set of $P$ predictions generated at frame $t$, where $b_i = (x_{1}, y_{1}, x_{2}, y_{2}) \in \mathbb{R}^4$ denotes the bounding box coordinates, $c_i \in \mathcal{C}$ denotes the predicted class, and $s_i \in [0, 1]$ represents the detection confidence score.
+
+Predictions belonging to the class $\text{person}$ are forwarded to ByteTrack. For each tracked worker $j$, ByteTrack maintains a Kalman filter state vector:
+\begin{equation}
+\mathbf{x}_j = [u, v, \gamma, h, \dot{u}, \dot{v}, \dot{\gamma}, \dot{h}]^T
+\end{equation}
+where $(u, v)$ is the 2D bounding box center, $\gamma$ is the aspect ratio, $h$ is the box height, and the dotted components represent the respective velocities. Although ByteTrack is designed as a two-stage associator, our pipeline enforces a strict upstream YOLO confidence threshold of $0.30$. Consequently, detections below $0.30$ are filtered before reaching the tracker; the low-score secondary association stage (\texttt{track\_low\_thresh=0.10}) remains inactive, and only high-confidence detections ($s_i \ge 0.30$) are matched to existing tracks via motion-predicted IoU. Each confirmed worker trajectory is assigned a persistent identifier $\text{id}_j$.
+
+\subsection{Zone-Constrained Bipartite Association}
+Given $M$ tracked workers $\mathcal{W} = \{w_1, \dots, w_M\}$ and $K$ detected PPE objects $\mathcal{G} = \{g_1, \dots, g_K\}$ at frame $t$, the binding task requires finding an assignment matrix $\mathbf{X} \in \{0, 1\}^{K \times M}$ that assigns gear items to their true host workers.
+
+\subsubsection{Anatomical Body-Zone Priors}
+Let $b_w = (x_{w1}, y_{w1}, x_{w2}, y_{w2})$ be the bounding box of worker $w$, with height $H_w = y_{w2} - y_{w1}$ and width $W_w = x_{w2} - x_{w1}$. Rather than computing global intersection over the entire worker box, we define normalized vertical anatomical sub-zones $[\alpha_{min}^{(c)}, \alpha_{max}^{(c)}]$ for each gear class $c \in \mathcal{C} \setminus \{\text{person}\}$:
+\begin{itemize}
+    \item \textbf{Cranial Zone (Helmet / No-Helmet):} Bounded vertically by $y \in [y_{w1} - 0.10 H_w, y_{w1} + 0.30 H_w]$, permitting a 10\% upward padding to account for helmets protruding above the bounding box top edge.
+    \item \textbf{Facial Zone (Goggles):} Bounded vertically by $y \in [y_{w1} + 0.05 H_w, y_{w1} + 0.25 H_w]$.
+    \item \textbf{Thoracic Zone (Safety Vest):} Bounded vertically by $y \in [y_{w1} + 0.15 H_w, y_{w1} + 0.75 H_w]$.
+\end{itemize}
+
+\subsubsection{Matching Cost Formulation}
+For each gear candidate $g \in \mathcal{G}$ of class $c$ with box $b_g = (x_{g1}, y_{g1}, x_{g2}, y_{g2})$ and area $A_g$, the containment score within worker $w$'s designated anatomical zone $b_w^{(c)}$ is:
+\begin{equation}
+\text{Containment}(b_g, b_w^{(c)}) = \frac{\text{Area}(b_g \cap b_w^{(c)})}{A_g}
+\end{equation}
+The association cost $C_{g, w}$ is defined as:
+\begin{equation}
+C_{g, w} = 
+\begin{cases}
+1.0 - \text{Containment}(b_g, b_w^{(c)}), & \text{if } \text{Containment} \ge \tau_{contain} \\
+\infty, & \text{otherwise}
+\end{cases}
+\end{equation}
+where $\tau_{contain} = 0.25$ is the containment acceptance threshold. 
+
+\subsubsection{Hungarian Bipartite Optimization}
+To enforce capacity limits (specifically that a single worker head cannot claim multiple helmets, and a single helmet cannot be assigned to multiple workers), the cost matrix $\mathbf{C} \in \mathbb{R}^{K \times (M+K)}$ is augmented with $K$ dummy slack columns of cost zero to permit unassigned gear items. The code calls \texttt{scipy.optimize.linear\_sum\_assignment} on the negated score matrix to \emph{maximise} the total containment score~\cite{kuhn1955hungarian}:
+\begin{equation}
+\max_{\mathbf{X}} \sum_{g=1}^{K} \sum_{w=1}^{M} S_{g, w} X_{g, w} \quad \text{s.t.} \quad \sum_{w} X_{g, w} \le 1, \; \sum_{g} X_{g, w} \le \text{cap}(c)
+\end{equation}
+where $\text{cap}(c)$ is the per-class capacity (1 for helmet/vest/goggles, 2 for gloves). Assignments with score below $\tau_{contain}$ are rejected post-hoc. The algorithm runs in $\mathcal{O}(K^3)$ time, where $K = \max(M, |\mathcal{G}|)$.
+
+\subsubsection{Tri-State Occlusion Handling}
+If a worker's height falls below a critical spatial resolution ($H_w < 40\text{ pixels}$) or if severe boundary clipping is detected, the worker's compliance status for gear item $c$ is assigned to an \textit{unknown / occluded} state ($S = \text{unknown}$) rather than triggering a false non-compliance penalty. Only un-occluded workers are evaluated as compliant ($S = \text{ok}$) or non-compliant ($S = \text{violation}$).
+
+\subsection{Temporal Debouncing and Hysteresis State Machine}
+Frame-level detections are inevitably subject to momentary dropouts. To eliminate alert chatter without incurring unbounded latency, we implement a discrete hysteresis state machine for each active worker track $\text{id}_j$ and gear item $k \in \{\text{helmet}, \text{vest}, \text{goggles}\}$.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{panel_flicker_suppression.png}
+\caption{Temporal debouncing mechanics. In video \texttt{10810476-hd}, Track~ID~4 is present for 20 frames (from 7.34s to 9.28s), exhibiting 0 raw $\text{ok} \leftrightarrow \text{violation}$ toggles and 10 absent frames in its lifetime. The longest continuous raw \text{violation} run lasts 0.80s, which is shorter than $T_{onset} = 2.0\text{s}$, so no violation event is expected. The debounced state machine absorbs these fluctuations without exceeding $T_{onset}$, resulting in exactly 0 debounced violation events; the figure illustrates the mechanism and is not an accuracy result.}
+\label{fig:debounce_concept}
+\end{figure}
+
+The state machine operates across four internal states:
+\begin{equation}
+\mathcal{S} = \{\text{OK}, \; \text{PENDING\_VIOLATION}, \; \text{VIOLATION}, \; \text{PENDING\_CLEAR}\}
+\end{equation}
+Let $\Delta t$ be the elapsed time between consecutive video frames. The state transition dynamics are governed by two independent temporal thresholds: an onset verification window $T_{onset} = 2.0\text{ s}$ and a clearing verification window $T_{clear} = 1.5\text{ s}$:
+\begin{itemize}
+    \item \textbf{Transition to Violation:} When a worker in state $\text{OK}$ receives a frame-level status of $\text{violation}$, the state transitions to $\text{PENDING\_VIOLATION}$ (\texttt{ONSET}), and a timer $t_{viol}$ begins accumulating elapsed time: $t_{viol} \leftarrow t_{viol} + \Delta t$. If the frame status reverts to $\text{ok}$ before $t_{viol} \ge T_{onset}$, $t_{viol}$ is reset to 0, absorbing the flicker. Conversely, frames with status $\text{unknown}$ are ignored entirely: they neither advance nor reset $t_{viol}$, effectively freezing the accumulator until a valid detection occurs. If $t_{viol} \ge T_{onset}$, the system transitions to $\text{VIOLATION}$, triggers an alert callback, and commits an infraction record to the audit database.
+    \item \textbf{Transition to Clear:} When in state $\text{VIOLATION}$, an observed status of $\text{ok}$ transitions the tracker to $\text{PENDING\_CLEAR}$ (\texttt{CLEARING}), accumulating clearance time $t_{clear} \leftarrow t_{clear} + \Delta t$. If a $\text{violation}$ status is observed while in $\text{PENDING\_CLEAR}$, the state reverts immediately to $\text{VIOLATION}$ and $t_{clear}$ resets to zero. Only when $t_{clear} \ge T_{clear}$ does the state return to $\text{OK}$, closing the violation event. An $\text{unknown}$ frame during $\text{VIOLATION}$ does not progress towards clearing.
+\end{itemize}
+
+\section{Experimental Setup}
+\subsection{Dataset and Held-Out Partitioning Protocol}
+All models are evaluated on the public CHVG construction site safety dataset, which comprises multi-scale imagery annotated across five target classes: helmet, vest, no-helmet, goggles, and person. The dataset contains 1,698 images partitioned into three subsets:
+\begin{itemize}
+    \item \textbf{Training Set:} 1,358 images (79.9\%)
+    \item \textbf{Validation Set (Model Selection):} 169 images (10.0\%)
+    \item \textbf{Held-Out Test Set (Final Benchmark):} 171 images (10.1\%)
+\end{itemize}
+
+\subsubsection{Data Leakage and Split Integrity Audit}
+Because construction surveillance datasets frequently originate from continuous video recordings, we executed a data leakage audit to verify that held-out test metrics reflect genuine generalization. We computed 128-bit MD5 checksums and 64-bit difference perceptual hashes ($\text{dHash}$) across all training and test images, including a horizontal flip-invariant check ($\min(\text{Hamming}(H_{test}, H_{train}), \text{Hamming}(H_{test}, H_{train}^{flip}))$).
+
+Exact MD5 collisions: 0 identical duplicate images between training and test sets. We then computed the minimum flip-invariant dHash distance from each of the 171 test images to the entire training set. The distribution of minimum distances is shown in Table~\ref{tab:dhash}.
+
+\begin{table}[htbp]
+\centering
+\caption{Distribution of minimum dHash distance from each test image to the training set (171 test images total).}
+\label{tab:dhash}
+\begin{tabular}{@{}lcccccccccccccc@{}}
+\toprule
+Dist & 0 & 1 & 2 & 3 & 8 & 9 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & $\ge$18 \\
+\midrule
+Count & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 5 & 12 & 15 & 30 & 23 & 45 & 34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four test images have distance $\le 3$; a similar check on the validation split identified 6 images with distance $\le 3$. To quantify the influence of these pairs, \texttt{best.pt} was re-evaluated on both the full 171-image test set and the 167-image subset with all four pairs removed (eval settings: \texttt{split=test}, \texttt{iou=0.7}, \texttt{imgsz=640}).
+\begin{itemize}
+    \item Full test (171 images): $P=0.9173$, $R=0.8657$, $\text{mAP}_{50}=0.9224$, $\text{mAP}_{50\text{-}95}=0.5953$.
+    \item Reduced test (167 images): $P=0.9170$, $R=0.8643$, $\text{mAP}_{50}=0.9229$, $\text{mAP}_{50\text{-}95}=0.5951$.
+\end{itemize}
+No evidence of systematic leakage was found; these checks cannot rule out crops, rescaling, or other forms. Model selection (best epoch) used the validation split.
+
+\subsection{Training Protocol and Provenance}
+The YOLOv11s backbone was initialized from pretrained weights (\texttt{yolo11s.pt}). Training was run on an AWS EC2 g4dn.xlarge instance with one NVIDIA T4 GPU (16 GB); training time was not recorded. Hyperparameters extracted directly from the \texttt{train\_args} dictionary embedded in \texttt{best.pt} indicate: \texttt{model=yolo11s.pt}, 100 epochs, patience of 20 epochs, \texttt{optimizer=auto}, \texttt{lr0=0.01}, \texttt{batch=16}, and \texttt{imgsz=640}. The best checkpoint was saved at epoch 83, derived from the stored training history.
+
+\subsection{Surveillance Video Test Sequences}
+To evaluate tracking stability, bipartite association robustness, and temporal hysteresis under site dynamics, we benchmarked seven construction video sequences under diverse field conditions. [TODO: state the source and licence of each video.] Tracking evaluation was executed in a single unified run matching the pipeline's exact configuration: \texttt{conf=0.30}, \texttt{iou=0.45}, \texttt{tracker=bytetrack.yaml}, \texttt{fps=15}, \texttt{imgsz=640}, a frame cap of 300 frames, and no minimum track length filter (\texttt{min\_track\_length=0}). All metrics reported below derive from this single evaluation run.
+\begin{enumerate}
+    \item \texttt{10810476-hd}: $1920 \times 1080$, 30 FPS, multi-worker scaffolding (55 tracks, 64 fragmentations, 5 est.\ ID switches).
+    \item \texttt{13751987-uhd}: $3840 \times 2160$, 50 FPS, panoramic site capture (3 tracks, 0 fragmentations).
+    \item \texttt{19832492-hd}: $1920 \times 1080$, 25 FPS, ground-level transit (8 tracks, 7 fragmentations).
+    \item \texttt{7668157-hd}: $1080 \times 1920$, 25 FPS, vertical portrait orientation (16 tracks, 41 fragmentations).
+    \item \texttt{8964731-uhd}: $3840 \times 2160$, 25 FPS, high-angle crane overview (4 tracks, 2 fragmentations).
+    \item \texttt{8965542-uhd}: $2160 \times 3840$, 25 FPS, vertical multi-story scaffolding (5 tracks, 2 fragmentations).
+    \item \texttt{gemini-sample}: $1280 \times 720$, 30 FPS, \textit{synthetic} sequence (excluded from aggregate statistics).
+\end{enumerate}
+All numbers above are from \texttt{results/tracking\_stability.csv}. Across the six real-world videos, the tracker produced 91 unique tracks with a mean lifespan of 2.15\,s and a median of 0.53\,s. Crowded scenes (\texttt{10810476-hd}, \texttt{7668157-hd}) exhibit the most fragmentation.
+
+\subsection{Baseline Models and Association Decision Policies}
+We compare the proposed zone-constrained Hungarian matching against two primary baseline association methods commonly found in construction safety literature:
+\begin{enumerate}
+    \item \textbf{Nearest-Box Proximity:} Computes the 2D Euclidean distance between the center coordinates of detected PPE items and workers, binding each item to the nearest worker within a maximum threshold of $0.30 \times W_{img}$.
+    \item \textbf{Containment-Only Bipartite Matching:} Executes Hungarian matching based purely on raw bounding box containment without partitioning the worker into anatomical zones or applying vertical cranial padding.
+\end{enumerate}
+Note that the anatomical zone priors, cranial top-edge padding, minimum height filter, and the nearest-box baseline threshold were manually set rather than rigorously tuned.
+
+Furthermore, we evaluate two operational decision policies:
+\begin{itemize}
+    \item \textbf{Policy A (Default: Absence = Violation):} Any visible, un-occluded worker lacking a detected PPE item is flagged as non-compliant for that item.
+    \item \textbf{Policy B (Positive Evidence Only):} A violation is recorded if and only if an explicit negative-class detection is confirmed (e.g., \texttt{no-helmet} detected on the head). If an item is merely undetected, no violation is asserted.
+\end{itemize}
+\textit{Dataset Class Note:} The CHVG dataset provides an explicit negative class for bare heads (\texttt{no-helmet}), but contains no corresponding negative classes for unvested torsos or bare eyes. Consequently, under Policy B, vest and goggles violations cannot be detected by construction. For Policy A, goggles are treated as optional by default due to this dataset constraint (made configurable via a flag). Descriptively, Policy A yields an 8.05\% worker compliance rate with goggles required, and 38.03\% without goggles.
+
+\subsection{Evaluation Metrics}
+Following standard PASCAL VOC and MS COCO protocols \cite{everingham2010pascal, lin2014microsoft}, object detection accuracy is measured using Precision ($P$), Recall ($R$), $\text{mAP}_{50}$ (mean average precision at an IoU threshold of 0.50), and $\text{mAP}_{50-95}$ (averaged across IoU thresholds from 0.50 to 0.95 in steps of 0.05). Tracking stability is characterised by unique track count, track fragmentation count (temporal gaps ${}>1$ frame within a single track ID), and estimated ID switches (a heuristic where a new track appears with $\text{IoU} \ge 0.40$ against a recently lost track within 15 frames). Temporal debouncing efficacy is reported through violation event counts, event-level precision and recall, false alarms per minute, and mean alert latency.
+
+\section{Experimental Results and Operational Analysis}
+% [TODO: Table II — Association accuracy. Awaiting human-labelled ground truth (gt_association.json).
+%        Script: scripts/eval_association_ablation.py
+%        Current gt_association.json was labelled on only 4 frames; not sufficient for publication.]
+\textbf{[TODO: Table~II --- Spatial Association Accuracy. Requires human-labelled \texttt{gt\_association.json}. Script: \texttt{scripts/eval\_association\_ablation.py}.}]
+
+% [TODO: Table III — Debounce sweep accuracy. Awaiting human-labelled ground truth (gt_violations.json).
+%        Script: scripts/eval_debounce_ablation.py
+%        Current gt_violations.json is pseudo-GT auto-generated from the pipeline itself and cannot be used as ground truth.]
+\textbf{[TODO: Table~III --- Temporal Debouncing / Hysteresis Trade-Off Sweep. Requires human-labelled \texttt{gt\_violations.json}. Script: \texttt{scripts/eval\_debounce\_ablation.py}.]}
+
+\section{Limitations and Ethical Considerations}
+\subsection{Operational Boundaries}
+Qualitative figures rely mostly on one video (\texttt{10810476-hd}). Tracking shows heavy fragmentation in crowded scenes (64 fragmentations in \texttt{10810476-hd}, 41 in \texttt{7668157-hd}, vs.\ 0--7 in others; source: \texttt{results/tracking\_stability.csv}). No human-labelled ground truth exists for association or debouncing; Tables~II and~III are therefore pending. Several parameters (zone priors, padding, minimum height, nearest-box threshold) are hand-set rather than rigorously tuned.
+
+\subsection{Privacy and Workplace Ethics}
+% [TODO: expand]
+Video frames are processed transiently in memory. Worker tracking is strictly spatial (bounding-box IDs) and does not perform biometric identification.
+
+\section{Conclusion and Future Work}
+% [TODO: write full conclusion and future work paragraph]
+\textbf{[TODO: Conclusion and future work to be drafted.]}
+
+\section*{Acknowledgments}
+Portions of this manuscript and supporting code were drafted with the assistance of AI language models. The authors are responsible for all technical claims and have reviewed all generated content. [TODO: author to confirm wording.]
+
+% [TODO: references [2]-[5],[7] are SUSPECT — title/venue/pages possibly wrong.
+%        Missing entries: Ultralytics YOLO11, CHVG dataset.
+%        See reference_check_table.csv for details.]
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

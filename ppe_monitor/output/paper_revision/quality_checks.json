@@ -1,0 +1,26 @@
+{
+  "abstract_words": 200,
+  "index_terms": 6,
+  "restricted_prose_hits": {},
+  "literal_full_preview_hits": {
+    "I": 3
+  },
+  "negative_hits": {},
+  "style_hits": {},
+  "citation_keys": [
+    "wu",
+    "nath",
+    "ferdous",
+    "chen",
+    "sort",
+    "byte",
+    "yolo",
+    "scipy"
+  ],
+  "missing_citations": [],
+  "uncited_references": [],
+  "unreferenced_labels": [],
+  "undefined_labels": [],
+  "placeholders": 8,
+  "exact_normalized_long_sentence_overlap_with_pdf": []
+}

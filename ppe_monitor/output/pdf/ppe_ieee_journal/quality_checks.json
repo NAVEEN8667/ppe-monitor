@@ -1,0 +1,120 @@
+{
+  "pages": 8,
+  "figures": 2,
+  "tables": 6,
+  "references": 23,
+  "citation_order_pass": true,
+  "undefined_references": [],
+  "overfull_boxes": 0,
+  "number_checks": "detector values, controlled ablation and real-video aggregates passed",
+  "controlled_ablation": [
+    {
+      "mode": "C",
+      "workers": "68",
+      "matched_workers": "68",
+      "TP": "103",
+      "FP": "0",
+      "FN": "23",
+      "TN": "10",
+      "unknown": "0",
+      "precision": "100.0",
+      "recall": "81.74603174603175",
+      "F1": "89.95633187772926"
+    },
+    {
+      "mode": "Z",
+      "workers": "68",
+      "matched_workers": "68",
+      "TP": "107",
+      "FP": "0",
+      "FN": "19",
+      "TN": "10",
+      "unknown": "0",
+      "precision": "100.0",
+      "recall": "84.92063492063492",
+      "F1": "91.84549356223177"
+    },
+    {
+      "mode": "A",
+      "workers": "68",
+      "matched_workers": "68",
+      "TP": "109",
+      "FP": "0",
+      "FN": "17",
+      "TN": "10",
+      "unknown": "0",
+      "precision": "100.0",
+      "recall": "86.5079365079365",
+      "F1": "92.7659574468085"
+    },
+    {
+      "mode": "CZ",
+      "workers": "68",
+      "matched_workers": "68",
+      "TP": "103",
+      "FP": "0",
+      "FN": "23",
+      "TN": "10",
+      "unknown": "0",
+      "precision": "100.0",
+      "recall": "81.74603174603175",
+      "F1": "89.95633187772926"
+    },
+    {
+      "mode": "CA",
+      "workers": "68",
+      "matched_workers": "68",
+      "TP": "103",
+      "FP": "0",
+      "FN": "23",
+      "TN": "10",
+      "unknown": "0",
+      "precision": "100.0",
+      "recall": "81.74603174603175",
+      "F1": "89.95633187772926"
+    },
+    {
+      "mode": "ZA",
+      "workers": "68",
+      "matched_workers": "68",
+      "TP": "106",
+      "FP": "0",
+      "FN": "20",
+      "TN": "10",
+      "unknown": "0",
+      "precision": "100.0",
+      "recall": "84.12698412698413",
+      "F1": "91.3793103448276"
+    },
+    {
+      "mode": "CZA",
+      "workers": "68",
+      "matched_workers": "68",
+      "TP": "103",
+      "FP": "0",
+      "FN": "23",
+      "TN": "10",
+      "unknown": "0",
+      "precision": "100.0",
+      "recall": "81.74603174603175",
+      "F1": "89.95633187772926"
+    }
+  ],
+  "real_video_aggregates": {
+    "0.3": {
+      "frames": 1130,
+      "unique_tracks": 89,
+      "opened_events": 53,
+      "track_fragmentations": 117
+    },
+    "0.1": {
+      "frames": 1130,
+      "unique_tracks": 96,
+      "opened_events": 55,
+      "track_fragmentations": 98
+    }
+  },
+  "restricted_prose_terms": [],
+  "prohibited_phrases": [],
+  "pdf_sha256": "5dfbbc9906d5532014804a32091e7f3e56cf378d9e5f47e45998fc1386c510b7"
+}

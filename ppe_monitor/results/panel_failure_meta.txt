@@ -1,0 +1,4 @@
+Video: 10810476-hd_1920_1080_30fps.mp4
+Frame Index: 0
+Timestamp: 0.00s
+Case: Low scale (height < 60px)
